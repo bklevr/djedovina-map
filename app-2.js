@@ -36,7 +36,7 @@ function openParcelPopup(p, lngLat) {
     `<br>Owners recorded: ${p.owners_known ?? 0}${p.zoning ? " · zoning: " + esc(p.zoning) : ""}${p.read ? " · <span style='color:var(--good)'>extract read ✓</span>" : ""}` +
     svEmbed +
     `<br><a href="${g}" target="_blank" rel="noopener">Google Maps</a> · <a href="${sv}" target="_blank" rel="noopener">Street View</a> · <a href="${esc(regUrl(p.nat_ref))}" target="_blank" rel="noopener" title="Opens this parcel's possession sheet in the state registry">Registry: this parcel</a>` +
-    (!hasProspect ? `<br><button class="add" onclick="djAdd('Parcel ${esc(p.parcel_no)}, ${esc(p.ko || "")}', ${p.lat}, ${p.lon}, this)">+ Add to Djedovina</button>` : "") +
+    (!hasProspect ? `<br><button class="add" data-click="djAdd('Parcel ${esc(p.parcel_no)}, ${esc(p.ko || "")}', ${p.lat}, ${p.lon}, this)">+ Add to Djedovina</button>` : "") +
     (p.__id != null ? `<div id="crmPop-${p.__id}"></div>` : "")
   ).addTo(map);
   if (p.__id != null && window.crmParcelPopup) crmParcelPopup(p.__id, "crmPop-" + p.__id);
@@ -62,7 +62,7 @@ window.djStage = async function (id, stage, sel) {
 
 /* ---------- operations view ---------- */
 function stageSelect(o) {
-  return `<select class="stgsel" onchange="djStage(${o.id}, this.value, this)">` +
+  return `<select class="stgsel" data-change="djStage(${o.id}, this.value, this)">` +
     Object.entries(STAGE_NAMES).map(([n, l]) => `<option value="${n}" ${+n === o.stage ? "selected" : ""}>${n}. ${l}</option>`).join("") +
     `</select>`;
 }
@@ -77,14 +77,14 @@ function renderOps() {
     <th>Prospect</th><th>Stage</th><th>Parcels</th><th class="num">Owners on title</th>
     <th>Tasks</th><th class="num">Spent / budget €</th><th>Last note</th><th></th>
   </tr></thead><tbody>` + opsData.map(o => `<tr>
-    <td><b class="loc" style="cursor:pointer;text-decoration:underline dotted" title="Open the file: heirs, letters, documents" onclick="openProspect(${o.id})">${esc(o.name)}</b>${o.address && o.address !== o.name ? `<br><span class="muted">${esc(o.address)}</span>` : ""}<br><span class="muted">${o.heirs ?? 0} heir(s) · ${o.docs ?? 0} document(s)</span></td>
+    <td><b class="loc" style="cursor:pointer;text-decoration:underline dotted" title="Open the file: heirs, letters, documents" data-click="openProspect(${o.id})">${esc(o.name)}</b>${o.address && o.address !== o.name ? `<br><span class="muted">${esc(o.address)}</span>` : ""}<br><span class="muted">${o.heirs ?? 0} heir(s) · ${o.docs ?? 0} document(s)</span></td>
     <td>${stageSelect(o)}</td>
     <td>${parcelChips(o)}</td>
     <td class="num">${o.owners_count ?? "—"}</td>
     <td>${o.open_tasks ? `${o.open_tasks} open${o.next_due ? " · next " + esc(o.next_due) : ""}` : `<span class="muted">none</span>`}</td>
     <td class="num">${fmtN(o.spent)} / ${fmtN(o.budget)}</td>
     <td class="muted" style="max-width:260px">${esc(o.last_note || "")}</td>
-    <td>${o.lat ? `<span class="loc" onclick="djLocate(${o.lat}, ${o.lon})" title="Show on the map">📍</span>` : ""}</td>
+    <td>${o.lat ? `<span class="loc" data-click="djLocate(${o.lat}, ${o.lon})" title="Show on the map">📍</span>` : ""}</td>
   </tr>`).join("") + `</tbody></table></div>`;
 }
 
@@ -107,16 +107,16 @@ function renderSales() {
     const area = (o.parcels || []).reduce((a, p) => a + (+p.area_m2 || 0), 0);
     const hint = area && o.market_eur_m2 ? `<br><span class="muted">${fmtN(area)} m² × market = ${fmtN(area * o.market_eur_m2)} €</span>` : "";
     return `<tr>
-    <td><b class="loc" style="cursor:pointer;text-decoration:underline dotted" title="Open the file: heirs, letters, documents" onclick="openProspect(${o.id})">${esc(o.name)}</b></td>
+    <td><b class="loc" style="cursor:pointer;text-decoration:underline dotted" title="Open the file: heirs, letters, documents" data-click="openProspect(${o.id})">${esc(o.name)}</b></td>
     <td>${o.stage}. ${STAGE_NAMES[o.stage] || ""}</td>
     <td>${parcelChips(o)}</td>
     <td>${esc(o.model || "undecided")}</td>
     <td class="num"><input class="mkt" id="mk-${o.id}" type="number" min="0" step="1" value="${o.market_eur_m2 ?? ""}" placeholder="€/m²"></td>
     <td class="num"><input class="mkt" id="of-${o.id}" type="number" min="0" step="100" value="${o.offer_eur ?? ""}" placeholder="€">
-      <button class="add" style="margin-left:4px;padding:4px 8px" onclick="djOffer(${o.id}, this)">Save</button>${hint}</td>
+      <button class="add" style="margin-left:4px;padding:4px 8px" data-click="djOffer(${o.id}, this)">Save</button>${hint}</td>
     <td class="num">${fmtN(o.spent)}</td>
     <td>${o.open_tasks ? `${o.open_tasks} task(s)${o.next_due ? " · " + esc(o.next_due) : ""}` : `<span class="muted">set the next task</span>`}</td>
-    <td>${o.lat ? `<span class="loc" onclick="djLocate(${o.lat}, ${o.lon})" title="Show on the map">📍</span>` : ""}</td>
+    <td>${o.lat ? `<span class="loc" data-click="djLocate(${o.lat}, ${o.lon})" title="Show on the map">📍</span>` : ""}</td>
   </tr>`; }).join("") + `</tbody><tfoot><tr>
     <th>Total: ${deals.length} deal(s)</th><th></th><th class="num">${fmtN(totArea)} m²</th><th></th>
     <th></th><th class="num">${fmtN(totOffer)}</th>
@@ -167,12 +167,12 @@ function ledgerRow(en) {
   const shr = en.share_frac != null ? ` · <b>${pctL(en.share_frac)}%</b>` : "";
   let person;
   if (en.person) {
-    person = `<select onchange="djPersonStatus(${en.person.id}, this)" style="font-size:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:2px 4px">` +
+    person = `<select data-change="djPersonStatus(${en.person.id}, this)" style="font-size:12px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:2px 4px">` +
       PERSON_STATUSES.map(s => `<option value="${s}"${s === en.person.status ? " selected" : ""}>${s}</option>`).join("") + `</select>` +
       ([en.person.phone, en.person.email].filter(Boolean).length ? ` <span class="muted">${[en.person.phone, en.person.email].filter(Boolean).map(esc).join(" · ")}</span>` : "");
   } else if (en.suggest && en.suggest.length) {
     person = `<span class="muted" style="font-size:12px">same person?</span> ` +
-      en.suggest.map(s => `<button onclick="djLink(${en.entry_id}, ${s.id}, this)" style="font-size:11.5px">link: ${esc(s.name)} (${Math.round((s.sim || 0) * 100)}%)</button>`).join(" ");
+      en.suggest.map(s => `<button data-click="djLink(${en.entry_id}, ${s.id}, this)" style="font-size:11.5px">link: ${esc(s.name)} (${Math.round((s.sim || 0) * 100)}%)</button>`).join(" ");
   } else {
     person = `<span class="muted" style="font-size:12px">not yet linked to a person</span>`;
   }
@@ -197,7 +197,7 @@ async function loadLedger() {
         `<div class="muted" style="font-size:11.5px;margin-bottom:4px">known ${pctL(known)}% · contacted ${pctL(contacted)}% · agreed ${pctL(agreed)}%` +
         (known < 0.999 ? ` · <b style="color:var(--terra)">missing ${pctL(1 - known)}%</b>` : agreed > 0.999 ? ` · <b style="color:var(--good)">ready to buy ✓</b>` : ` · all holders known ✓`) + `</div>`;
       return `<div style="border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:10px">` +
-        `<b class="loc" style="text-decoration:underline dotted" title="Open this folio's history in Activity" onclick="openFolio(${f.lr_unit_id})">Folio ${esc(f.unit_no || "?")}</b> ${eyeBtn("folio", f.lr_unit_id, "Folio " + (f.unit_no || "?") + " · " + (f.ko || ""), !!f.watched)} <span class="muted">· k.o. ${esc(f.ko || "?")}${f.parcels && f.parcels.length ? ` · parcel ${f.parcels.map(esc).join(", ")}` : ""}</span>` +
+        `<b class="loc" style="text-decoration:underline dotted" title="Open this folio's history in Activity" data-click="openFolio(${f.lr_unit_id})">Folio ${esc(f.unit_no || "?")}</b> ${eyeBtn("folio", f.lr_unit_id, "Folio " + (f.unit_no || "?") + " · " + (f.ko || ""), !!f.watched)} <span class="muted">· k.o. ${esc(f.ko || "?")}${f.parcels && f.parcels.length ? ` · parcel ${f.parcels.map(esc).join(", ")}` : ""}</span>` +
         (f.plomba ? ` <span class="chip" style="color:var(--crit)">⚠ plomba</span>` : "") +
         (f.read_at ? ` <span class="muted" style="font-size:11px">extract read ${esc(String(f.read_at).slice(0, 10))}</span>` : "") +
         bar + ((f.entries || []).map(ledgerRow).join("") || `<p class="muted" style="margin-top:6px">No holders recorded on this folio yet.</p>`) + `</div>`;

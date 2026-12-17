@@ -3,13 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://zoojmmcdnyciadzktqnx.supabase.co https://tile.openstreetmap.org https://server.arcgisonline.com https://nominatim.openstreetmap.org https://photon.komoot.io https://demotiles.maplibre.org https://oss.uredjenazemlja.hr https://ispu.mgipu.hr https://unpkg.com https://cdn.jsdelivr.net; worker-src blob:; child-src blob:; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://zoojmmcdnyciadzktqnx.supabase.co https://tile.openstreetmap.org https://server.arcgisonline.com https://nominatim.openstreetmap.org https://photon.komoot.io https://demotiles.maplibre.org https://oss.uredjenazemlja.hr https://ispu.mgipu.hr; worker-src blob:; child-src blob:; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <title>Djedovina — Karta</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🫒</text></svg>">
-<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.3/dist/umd/supabase.min.js"></script>
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141F26">
+<link href="vendor/maplibre-gl-4.7.1.css" rel="stylesheet" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V">
+<script src="vendor/maplibre-gl-4.7.1.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj"></script>
+<script src="vendor/supabase-js-2.112.3.js" integrity="sha384-qafw21c/iciq0VXsi9FzkfoQv5I/V0iqE4lSNcKXPnW9/UTJLnv5CcN4FHxVLnKg"></script>
 <style>
 :root{--bg:#141F26;--panel:#1C2A33;--panel2:#17242C;--ink:#E9E0C9;--ink2:#A99F87;--line:#31434E;--olive:#93A467;--terra:#D6845A;--sea:#7FB4C4;--good:#8FBF7F;--warn:#D9B25E;--crit:#E08A6D}
 *{box-sizing:border-box;margin:0}
@@ -56,7 +59,8 @@ aside h2{font-size:15px;margin-bottom:8px}
 .notice a{color:var(--sea)}
 .muted{color:var(--ink2)}
 #legend{position:absolute;bottom:26px;left:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12px;z-index:5}
-#legend div{display:flex;align-items:center;gap:8px;margin:3px 0}
+#legend > div > div{display:flex;align-items:center;gap:8px;margin:3px 0}
+#legend [hidden]{display:none!important}
 #legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
 /* overlay views */
 .oview{position:absolute;inset:0;background:var(--bg);z-index:8;overflow:auto;padding:16px;display:none}
@@ -120,17 +124,55 @@ textarea{font:inherit}
 .maplibregl-popup-content .add{margin-top:8px;background:var(--olive);color:var(--bg);border:none;font-weight:700;padding:6px 12px;border-radius:6px;cursor:pointer;font:inherit}
 .maplibregl-popup-close-button{color:var(--ink2);font-size:18px}
 .maplibregl-popup-anchor-bottom .maplibregl-popup-tip{border-top-color:var(--panel)}
+/* v20: sign-in forms, tools menu, phone layout */
+#gate form{margin-top:12px}
+#gate input{display:block}
+.linkish{border:none;background:none;color:var(--sea);padding:6px 0;font-size:13px;cursor:pointer}
+.tools{display:contents}
+button.more{display:none;font-size:17px;padding:4px 12px}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+@media (max-width:900px){
+  header{gap:8px;padding:8px 10px}
+  .brand{font-size:17px}
+  #stats{display:none}
+  .vtabs{order:3;width:100%;overflow-x:auto;scrollbar-width:none}
+  .vtabs button{padding:7px 10px;white-space:nowrap}
+  #searchWrap{order:4;min-width:0;width:100%;max-width:none;flex-basis:100%}
+  button.more{display:inline-block;margin-left:auto}
+  .tools{display:none;position:absolute;top:52px;right:8px;z-index:60;flex-direction:column;align-items:stretch;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);min-width:200px}
+  .tools.open{display:flex}
+  .tools button{text-align:left;padding:10px 12px}
+  .tools button[data-m]::after{content:" " attr(data-m)}
+  .spacer{display:none}
+  aside{position:absolute;inset:0;width:auto;z-index:30;border-left:none}
+  #legend{bottom:8px;left:8px;right:auto;max-width:calc(100% - 16px);font-size:11px;padding:6px 8px}
+  #legend > div > div{margin:1px 0}
+  #filters label{width:100%}
+  .maplibregl-popup-content{max-width:86vw}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div id="gate"><div class="card">
   <div class="brand" style="font-size:26px">Djedovina <span>· Karta</span></div>
-  <p class="muted" style="margin-top:8px">Sign in with your team Google account to open the property map.</p>
-  <button class="go" id="gGo" style="width:100%">Sign in with Google</button>
-  <div class="muted" style="margin-top:12px;font-size:12px">— or use the team access key —</div>
-  <input id="keyIn" type="password" placeholder="access key" autocomplete="off">
-  <button class="go" id="keyGo">Open the map</button>
-  <div class="err" id="keyErr"></div>
+  <p class="muted" style="margin-top:8px">Team only. Enter your email and we send you a sign-in link.</p>
+  <form id="mlForm" autocomplete="on">
+    <input id="mlEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+    <button class="go" id="mlGo" type="submit" style="width:100%">Email me a sign-in link</button>
+  </form>
+  <form id="otpForm" hidden>
+    <p class="muted" style="margin:12px 0 0;font-size:13px">Link sent to <b id="otpTo"></b>. Open it on this device, or type the 6-digit code from the email:</p>
+    <input id="otpCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="123456">
+    <button class="go" id="otpGo" type="submit" style="width:100%">Sign in</button>
+    <button type="button" id="otpBack" class="linkish">Use a different email</button>
+  </form>
+  <details id="keyBox" style="margin-top:14px;text-align:left"><summary class="muted" style="font-size:12px;cursor:pointer">Team access key (being retired)</summary>
+    <input id="keyIn" type="password" placeholder="access key" autocomplete="off">
+    <button class="go" id="keyGo">Open the map</button>
+  </details>
+  <div class="err" id="keyErr" role="status" aria-live="polite"></div>
+  <button id="gGo" hidden aria-hidden="true" tabindex="-1"></button><!-- kept so app-1.js v19 loads; Google sign-in is retired -->
 </div></div>
 
 <header>
@@ -151,17 +193,21 @@ textarea{font:inherit}
   </div>
   <span id="stats">loading…</span>
   <div class="spacer"></div>
+  <button id="moreBtn" class="more" aria-expanded="false" aria-controls="tools" title="Tools">☰</button>
+  <div id="tools" class="tools">
   <button id="baseBtn" title="Switch base map">Satellite</button>
-  <button id="lblBtn" class="on" title="Show or hide parcel numbers (visible when zoomed in)">#</button>
+  <button id="zonesBtn" title="Show buildable zones (ISPU) and colour parcels by whether they are inside them">⌂ Buildable</button>
+  <button id="lblBtn" class="on" data-m="Parcel numbers" title="Show or hide parcel numbers (visible when zoomed in)">#</button>
   <button id="areaBtn" title="Draw a rectangle — every parcel inside is added to the list as one selection">▭ Area</button>
-  <button id="bellBtn" title="Notifications">🔔<span id="bellN"></span></button>
+  <button id="bellBtn" data-m="Notifications" title="Notifications">🔔<span id="bellN"></span></button>
   <button id="askBtn" title="Ask about anyone we have met — a name, a place, a month">💬 Ask</button>
   <button id="helpBtn" title="Features and guided tour">? Features</button>
-  <button id="settingsBtn" title="Settings">⚙</button>
+  <button id="settingsBtn" data-m="Settings" title="Settings">⚙</button>
   <button id="filtersBtn">Filters</button>
   <button id="noticesBtn">Court notices</button>
   <button id="refreshBtn" title="Reload data from the database">Refresh</button>
-  <button id="lockBtn" title="Sign out / forget the access key on this device">Lock</button>
+  <button id="lockBtn" title="Sign out on this device">Sign out</button>
+  </div>
 </header>
 
 <div id="filters">
@@ -372,6 +418,14 @@ textarea{font:inherit}
 </div>
 
 <div id="legend">
+<div id="legendZones" hidden>
+  <div><b>Buildable zones (ISPU spatial plans — for orientation only)</b></div>
+  <div><i style="background:#8FBF7F"></i> Inside a buildable zone</div>
+  <div><i style="background:#D9B25E"></i> Partly inside</div>
+  <div><i style="background:#5c6a75"></i> Outside</div>
+  <div><i style="background:transparent;border:2px dashed #E9E0C9"></i> Zone boundary</div>
+</div>
+<div id="legendStages">
   <div><i style="background:#5c6a75"></i> Not researched</div>
   <div><i style="background:#7FB4C4"></i> Scouting (1–4)</div>
   <div><i style="background:#93A467"></i> Family research (5)</div>
@@ -383,11 +437,13 @@ textarea{font:inherit}
   <div><i style="background:transparent;border:2px solid var(--sea);border-radius:50%"></i> Court notice on this parcel</div>
   <div class="muted" style="margin-top:5px">Zoomed out: one dot per parcel — zoom in for boundaries</div>
 </div>
+</div>
 
-<script src="app-1.js?v=19"></script>
-<script src="app-2.js?v=19"></script>
-<script src="app-3.js?v=19"></script>
-<script src="app-4.js?v=19"></script>
-<script src="app-5.js?v=19"></script>
+<script src="app-1.js?v=20"></script>
+<script src="app-plus.js?v=20"></script>
+<script src="app-2.js?v=20"></script>
+<script src="app-3.js?v=20"></script>
+<script src="app-4.js?v=20"></script>
+<script src="app-5.js?v=20"></script>
 </body>
 </html>

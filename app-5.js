@@ -85,12 +85,12 @@ async function askGo() {
 function linkChip(l) {
   if (l.target_type === "parcel" && l.parcel && l.parcel.parcel_no) {
     const p = l.parcel;
-    return `<span class="chip">${esc(p.parcel_no)} · ${esc(p.ko || "")} ${p.lat ? `<span class="loc" onclick="djLocate(${p.lat}, ${p.lon})" title="Show on the map">📍</span> ` : ""}<a href="${esc(regUrl(p.nat_ref))}" target="_blank" rel="noopener" title="State registry">⚖</a><span class="muted"> · ${esc(l.relation)}</span></span>`;
+    return `<span class="chip">${esc(p.parcel_no)} · ${esc(p.ko || "")} ${p.lat ? `<span class="loc" data-click="djLocate(${p.lat}, ${p.lon})" title="Show on the map">📍</span> ` : ""}<a href="${esc(regUrl(p.nat_ref))}" target="_blank" rel="noopener" title="State registry">⚖</a><span class="muted"> · ${esc(l.relation)}</span></span>`;
   }
-  if (l.target_type === "prospect") return `<span class="chip"><b class="loc" onclick="openProspect(${l.target_id})" title="Open the prospect file">${esc(l.label || "Prospect " + l.target_id)}</b><span class="muted"> · ${esc(l.relation)}</span></span>`;
-  if (l.target_type === "contact") return `<span class="chip"><b class="loc" onclick="crmOpenContact(${l.target_id})">${esc(l.label || "Contact " + l.target_id)}</b><span class="muted"> · ${esc(l.relation)}</span></span>`;
-  if (l.target_type === "folio") return `<span class="chip"><b class="loc" onclick="openFolio(${l.target_id})">${esc(l.label || "Folio " + l.target_id)}</b><span class="muted"> · ${esc(l.relation)}</span></span>`;
-  if (l.target_type === "person") return `<span class="chip"><b class="loc" onclick="pplFamily('${jsSafe(l.label || "")}', '')">${esc(l.label || "Person " + l.target_id)}</b><span class="muted"> · registry · ${esc(l.relation)}</span></span>`;
+  if (l.target_type === "prospect") return `<span class="chip"><b class="loc" data-click="openProspect(${l.target_id})" title="Open the prospect file">${esc(l.label || "Prospect " + l.target_id)}</b><span class="muted"> · ${esc(l.relation)}</span></span>`;
+  if (l.target_type === "contact") return `<span class="chip"><b class="loc" data-click="crmOpenContact(${l.target_id})">${esc(l.label || "Contact " + l.target_id)}</b><span class="muted"> · ${esc(l.relation)}</span></span>`;
+  if (l.target_type === "folio") return `<span class="chip"><b class="loc" data-click="openFolio(${l.target_id})">${esc(l.label || "Folio " + l.target_id)}</b><span class="muted"> · ${esc(l.relation)}</span></span>`;
+  if (l.target_type === "person") return `<span class="chip"><b class="loc" data-click="pplFamily('${jsSafe(l.label || "")}', '')">${esc(l.label || "Person " + l.target_id)}</b><span class="muted"> · registry · ${esc(l.relation)}</span></span>`;
   return `<span class="chip">${esc(l.label || l.target_type + " " + l.target_id)}<span class="muted"> · ${esc(l.relation)}</span></span>`;
 }
 function refsHtml(r) {
@@ -103,24 +103,24 @@ function refsHtml(r) {
   return parts.length ? `<div class="muted" style="font-size:12px;margin-top:4px">${parts.join(" · ")}</div>` : "";
 }
 function contactCardHtml(c, compact) {
-  const org = c.organisation ? `<span class="muted"> · </span><b class="loc" onclick="crmOpenContact(${c.organisation.id})" title="Open the organisation">${esc(c.organisation.name)}</b>` : "";
+  const org = c.organisation ? `<span class="muted"> · </span><b class="loc" data-click="crmOpenContact(${c.organisation.id})" title="Open the organisation">${esc(c.organisation.name)}</b>` : "";
   const head = `<div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap">
-      <h3 style="font-size:16px;margin:0"><b class="loc" onclick="crmOpenContact(${c.id})">${c.kind === "organisation" ? "🏢 " : "👤 "}${esc(c.name)}</b></h3>
+      <h3 style="font-size:16px;margin:0"><b class="loc" data-click="crmOpenContact(${c.id})">${c.kind === "organisation" ? "🏢 " : "👤 "}${esc(c.name)}</b></h3>
       ${catChip(c.category)}${(c.tags || []).filter(t => t !== c.category).slice(0, 4).map(t => `<span class="chip muted">${esc(t)}</span>`).join("")}
       <span class="spacer" style="flex:1"></span>
-      <button style="font-size:12px" onclick="crmLogMeeting(${c.id}, '${jsSafe(c.name)}')">+ Log a meeting</button>
-      <button style="font-size:12px" onclick="crmEditContact(${c.id})">✎ Edit</button></div>
+      <button style="font-size:12px" data-click="crmLogMeeting(${c.id}, '${jsSafe(c.name)}')">+ Log a meeting</button>
+      <button style="font-size:12px" data-click="crmEditContact(${c.id})">✎ Edit</button></div>
     <div style="margin-top:2px">${c.role_title ? esc(c.role_title) : ""}${org}</div>
     <div class="muted" style="font-size:13px;margin-top:4px">${[tel(c.phone), tel(c.phone2), mail(c.email), c.website ? `<a href="${esc(c.website)}" target="_blank" rel="noopener">${esc(c.website.replace(/^https?:\/\//, ""))}</a>` : "", mapLink(c.address, c.city), c.language ? "speaks " + esc(c.language) : ""].filter(Boolean).join(" · ")}</div>
     ${refsHtml(c.registry_refs)}
     ${c.how_we_met ? `<div style="margin-top:6px"><span class="muted">How we met:</span> ${esc(c.how_we_met)}</div>` : ""}`;
   const links = (c.links || []).length ? `<div style="margin-top:6px"><span class="muted">Tied to:</span> ${c.links.map(linkChip).join(" ")}</div>` : "";
-  const people = (c.people || []).length ? `<div style="margin-top:6px"><span class="muted">People here:</span> ${c.people.map(p => `<span class="chip"><b class="loc" onclick="crmOpenContact(${p.id})">${esc(p.name)}</b>${p.role_title ? ` <span class="muted">· ${esc(p.role_title)}</span>` : ""}</span>`).join(" ")}</div>` : "";
+  const people = (c.people || []).length ? `<div style="margin-top:6px"><span class="muted">People here:</span> ${c.people.map(p => `<span class="chip"><b class="loc" data-click="crmOpenContact(${p.id})">${esc(p.name)}</b>${p.role_title ? ` <span class="muted">· ${esc(p.role_title)}</span>` : ""}</span>`).join(" ")}</div>` : "";
   const ints = (c.interactions || []);
   const intHtml = ints.length ? `<div style="margin-top:8px"><span class="muted">Meetings and calls (${ints.length}):</span>` +
-    ints.slice(0, compact ? 3 : 50).map(i => `<div class="notice">${CRM_KIND_ICON[i.kind] || "•"} <span class="when muted">${esc(fmtDay(i.occurred_at, i.time_known))}</span> — <b class="loc" onclick="crmOpenInteraction(${i.id})">${esc(i.title)}</b>${i.location_text ? ` <span class="muted">· ${esc(i.location_text)}</span>` : ""}${(i.others || []).length ? ` <span class="muted">· with ${i.others.map(o => esc(o.name)).join(", ")}</span>` : ""}` +
+    ints.slice(0, compact ? 3 : 50).map(i => `<div class="notice">${CRM_KIND_ICON[i.kind] || "•"} <span class="when muted">${esc(fmtDay(i.occurred_at, i.time_known))}</span> — <b class="loc" data-click="crmOpenInteraction(${i.id})">${esc(i.title)}</b>${i.location_text ? ` <span class="muted">· ${esc(i.location_text)}</span>` : ""}${(i.others || []).length ? ` <span class="muted">· with ${i.others.map(o => esc(o.name)).join(", ")}</span>` : ""}` +
       (i.summary && !compact ? `<br><span style="font-size:13px">${esc(i.summary)}</span>` : "") +
-      (i.next_step && !i.next_step_done ? `<br><span style="color:var(--warn)">Next: ${esc(i.next_step)}${i.next_step_due ? " · by " + esc(fmtDay(i.next_step_due, false)) : ""}</span> <button class="eye" onclick="crmDone(${i.id}, this)" title="Mark the next step done">✓ done</button>` : "") +
+      (i.next_step && !i.next_step_done ? `<br><span style="color:var(--warn)">Next: ${esc(i.next_step)}${i.next_step_due ? " · by " + esc(fmtDay(i.next_step_due, false)) : ""}</span> <button class="eye" data-click="crmDone(${i.id}, this)" title="Mark the next step done">✓ done</button>` : "") +
       ((i.documents || []).length ? `<br>${i.documents.map(d => docChip(d)).join(" ")}` : "") + `</div>`).join("") +
     (compact && ints.length > 3 ? `<div class="muted" style="font-size:12px">… ${ints.length - 3} more — open the card</div>` : "") + `</div>` : "";
   const docs = (c.documents || []).length && !compact ? `<div style="margin-top:8px"><span class="muted">Documents (${c.documents.length}):</span> ${c.documents.map(d => docChip(d)).join(" ")}</div>` : "";
@@ -139,20 +139,20 @@ window.crmVaultOpen = async function (path) {
   catch (e) { alert("Could not open the document: " + e.message); }
 };
 function interactionHtml(i, full) {
-  const who = (i.participants || []).map(p => `<b class="loc" onclick="crmOpenContact(${p.id})">${esc(p.name)}</b>${p.role === "us" ? " <span class='muted'>(us)</span>" : p.role === "host" ? " <span class='muted'>(host)</span>" : ""}`).join(", ");
-  const where = i.location_text ? `${i.lat ? `<span class="loc" onclick="djLocate(${i.lat}, ${i.lon})" title="Show on the map">📍</span> ` : ""}${esc(i.location_text)}` : "";
+  const who = (i.participants || []).map(p => `<b class="loc" data-click="crmOpenContact(${p.id})">${esc(p.name)}</b>${p.role === "us" ? " <span class='muted'>(us)</span>" : p.role === "host" ? " <span class='muted'>(host)</span>" : ""}`).join(", ");
+  const where = i.location_text ? `${i.lat ? `<span class="loc" data-click="djLocate(${i.lat}, ${i.lon})" title="Show on the map">📍</span> ` : ""}${esc(i.location_text)}` : "";
   return `<div class="evt"><div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap">
       <span style="font-size:18px">${CRM_KIND_ICON[i.kind] || "•"}</span>
-      <h3 style="font-size:15px;margin:0"><b class="loc" onclick="crmOpenInteraction(${i.id})">${esc(i.title)}</b></h3>
+      <h3 style="font-size:15px;margin:0"><b class="loc" data-click="crmOpenInteraction(${i.id})">${esc(i.title)}</b></h3>
       <span class="when muted">${esc(fmtDay(i.occurred_at, i.time_known))}${i.time_known === false ? " (time not recorded)" : ""}</span>
       <span class="spacer" style="flex:1"></span>
-      <button style="font-size:12px" onclick="crmEditInteraction(${i.id})">✎ Edit</button></div>
+      <button style="font-size:12px" data-click="crmEditInteraction(${i.id})">✎ Edit</button></div>
     ${who ? `<div style="margin-top:4px"><span class="muted">Who:</span> ${who}</div>` : ""}
     ${where ? `<div><span class="muted">Where:</span> ${where}</div>` : ""}
     ${i.summary ? `<div style="margin-top:6px">${esc(i.summary)}</div>` : ""}
     ${full && i.details ? `<div class="muted" style="margin-top:6px;white-space:pre-wrap;font-size:13px">${esc(i.details)}</div>` : ""}
     ${i.outcome ? `<div style="margin-top:6px"><span class="muted">Outcome:</span> ${esc(i.outcome)}</div>` : ""}
-    ${i.next_step ? `<div style="margin-top:6px;color:${i.next_step_done ? "var(--ink2)" : "var(--warn)"}"><span class="muted">Next step:</span> ${i.next_step_done ? "<s>" : ""}${esc(i.next_step)}${i.next_step_done ? "</s> ✓" : ""}${i.next_step_due ? ` <span class="muted">· by ${esc(fmtDay(i.next_step_due, false))}</span>` : ""} ${!i.next_step_done ? `<button class="eye" onclick="crmDone(${i.id}, this)" title="Mark done">✓ done</button>` : ""}</div>` : ""}
+    ${i.next_step ? `<div style="margin-top:6px;color:${i.next_step_done ? "var(--ink2)" : "var(--warn)"}"><span class="muted">Next step:</span> ${i.next_step_done ? "<s>" : ""}${esc(i.next_step)}${i.next_step_done ? "</s> ✓" : ""}${i.next_step_due ? ` <span class="muted">· by ${esc(fmtDay(i.next_step_due, false))}</span>` : ""} ${!i.next_step_done ? `<button class="eye" data-click="crmDone(${i.id}, this)" title="Mark done">✓ done</button>` : ""}</div>` : ""}
     ${(i.links || []).length ? `<div style="margin-top:6px"><span class="muted">Tied to:</span> ${i.links.map(linkChip).join(" ")}</div>` : ""}
     ${(i.documents || []).length ? `<div style="margin-top:6px"><span class="muted">Documents:</span> ${i.documents.map(docChip).join(" ")}</div>` : ""}
   </div>`;
@@ -175,7 +175,7 @@ async function renderCrmCard() {
   document.getElementById("askBar").style.display = "none";
   el.innerHTML = `<p class="muted">Loading…</p>`;
   try {
-    const back = `<button style="margin-bottom:10px" onclick="crmCard=null; loadContacts()">← Back</button>`;
+    const back = `<button style="margin-bottom:10px" data-click="crmBack(null)">← Back</button>`;
     if (crmCard.type === "contact") { const c = await crm(`what=contact&id=${crmCard.id}`); el.innerHTML = back + contactCardHtml(c, false); }
     else { const i = await crm(`what=interaction&id=${crmCard.id}`); el.innerHTML = back + interactionHtml(i, true); }
   } catch (e) { crmFail(el, e); }
@@ -189,7 +189,7 @@ async function renderContactList() {
       <select id="ccat" style="background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:7px 8px"><option value="">Any category</option>${CRM_CATS.map(c => `<option>${c}</option>`).join("")}</select>
       <select id="ckind" style="background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:7px 8px"><option value="">People and organisations</option><option value="person">People</option><option value="organisation">Organisations</option></select>
       <button id="cGo">Search</button><span class="spacer" style="flex:1"></span>
-      <button class="add" style="background:var(--olive);color:var(--bg);border:none;font-weight:700;padding:7px 12px;border-radius:6px;cursor:pointer" onclick="crmEditContact(null)">+ New contact</button>
+      <button class="add" style="background:var(--olive);color:var(--bg);border:none;font-weight:700;padding:7px 12px;border-radius:6px;cursor:pointer" data-click="crmEditContact(null)">+ New contact</button>
     </div><div id="cList"><p class="muted">Loading…</p></div>`;
   const go = async () => {
     const list = document.getElementById("cList");
@@ -198,11 +198,11 @@ async function renderContactList() {
       document.getElementById("crmN").textContent = rows.length ? `(${rows.length})` : "";
       list.innerHTML = rows.length ? `<div class="tblwrap"><table><thead><tr><th>Name</th><th>Role · organisation</th><th>Category</th><th>Phone</th><th>Email</th><th>City</th><th>Last contact</th><th></th></tr></thead><tbody>` +
         rows.map(r => `<tr>
-          <td><b class="loc" style="text-decoration:underline dotted" onclick="crmOpenContact(${r.id})">${r.kind === "organisation" ? "🏢 " : ""}${esc(r.name)}</b></td>
+          <td><b class="loc" style="text-decoration:underline dotted" data-click="crmOpenContact(${r.id})">${r.kind === "organisation" ? "🏢 " : ""}${esc(r.name)}</b></td>
           <td>${esc(r.role_title || "")}${r.organisation ? `<br><span class="muted">${esc(r.organisation)}</span>` : ""}</td>
           <td>${catChip(r.category)}</td><td>${tel(r.phone)}</td><td>${mail(r.email)}</td><td class="muted">${esc(r.city || "")}</td>
           <td class="muted">${r.last_contact ? esc(fmtDay(r.last_contact, false)) : "—"}</td>
-          <td style="white-space:nowrap"><button class="eye" onclick="crmLogMeeting(${r.id}, '${jsSafe(r.name)}')" title="Log a meeting or call with this contact">🤝</button> <button class="eye" onclick="crmEditContact(${r.id})" title="Edit">✎</button></td>
+          <td style="white-space:nowrap"><button class="eye" data-click="crmLogMeeting(${r.id}, '${jsSafe(r.name)}')" title="Log a meeting or call with this contact">🤝</button> <button class="eye" data-click="crmEditContact(${r.id})" title="Edit">✎</button></td>
         </tr>`).join("") + `</tbody></table></div>` : `<div class="empty">No contacts yet — add the first with <b>+ New contact</b>, or log a meeting and the people in it are created automatically.</div>`;
     } catch (e) { crmFail(list, e); }
   };
@@ -219,7 +219,7 @@ async function renderMeetingList() {
       <select id="msince" style="background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:7px 8px"><option value="">All time</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option></select>
       <label class="muted" style="display:flex;gap:5px;align-items:center;font-size:13px"><input type="checkbox" id="mopen"> open next steps only</label>
       <button id="mGo">Search</button><span class="spacer" style="flex:1"></span>
-      <button class="add" style="background:var(--olive);color:var(--bg);border:none;font-weight:700;padding:7px 12px;border-radius:6px;cursor:pointer" onclick="crmLogMeeting(null)">+ Log a meeting</button>
+      <button class="add" style="background:var(--olive);color:var(--bg);border:none;font-weight:700;padding:7px 12px;border-radius:6px;cursor:pointer" data-click="crmLogMeeting(null)">+ Log a meeting</button>
     </div><div id="mList"><p class="muted">Loading…</p></div>`;
   const go = async () => {
     const list = document.getElementById("mList");
@@ -231,11 +231,11 @@ async function renderMeetingList() {
       list.innerHTML = rows.length ? `<div class="tblwrap"><table><thead><tr><th>When</th><th></th><th>What</th><th>Who</th><th>Where</th><th>Next step</th><th></th></tr></thead><tbody>` +
         rows.map(r => `<tr>
           <td class="muted" style="white-space:nowrap">${esc(fmtDay(r.occurred_at, r.time_known))}</td><td>${CRM_KIND_ICON[r.kind] || "•"}</td>
-          <td><b class="loc" style="text-decoration:underline dotted" onclick="crmOpenInteraction(${r.id})">${esc(r.title)}</b>${r.summary ? `<br><span class="muted" style="font-size:12.5px">${esc(r.summary.slice(0, 140))}${r.summary.length > 140 ? "…" : ""}</span>` : ""}</td>
-          <td>${(r.participants || []).filter(p => p.role !== "us").map(p => `<b class="loc" onclick="crmOpenContact(${p.id})">${esc(p.name)}</b>`).join(", ")}</td>
-          <td class="muted">${r.lat ? `<span class="loc" onclick="djLocate(${r.lat}, ${r.lon})">📍</span> ` : ""}${esc(r.location_text || "")}</td>
+          <td><b class="loc" style="text-decoration:underline dotted" data-click="crmOpenInteraction(${r.id})">${esc(r.title)}</b>${r.summary ? `<br><span class="muted" style="font-size:12.5px">${esc(r.summary.slice(0, 140))}${r.summary.length > 140 ? "…" : ""}</span>` : ""}</td>
+          <td>${(r.participants || []).filter(p => p.role !== "us").map(p => `<b class="loc" data-click="crmOpenContact(${p.id})">${esc(p.name)}</b>`).join(", ")}</td>
+          <td class="muted">${r.lat ? `<span class="loc" data-click="djLocate(${r.lat}, ${r.lon})">📍</span> ` : ""}${esc(r.location_text || "")}</td>
           <td>${r.next_step ? (r.next_step_done ? `<s class="muted">${esc(r.next_step)}</s>` : `<span style="color:var(--warn)">${esc(r.next_step)}</span>${r.next_step_due ? `<br><span class="muted">by ${esc(fmtDay(r.next_step_due, false))}</span>` : ""}`) : ""}</td>
-          <td style="white-space:nowrap">${r.next_step && !r.next_step_done ? `<button class="eye" onclick="crmDone(${r.id}, this)" title="Mark the next step done">✓</button> ` : ""}<button class="eye" onclick="crmEditInteraction(${r.id})" title="Edit">✎</button></td>
+          <td style="white-space:nowrap">${r.next_step && !r.next_step_done ? `<button class="eye" data-click="crmDone(${r.id}, this)" title="Mark the next step done">✓</button> ` : ""}<button class="eye" data-click="crmEditInteraction(${r.id})" title="Edit">✎</button></td>
         </tr>`).join("") + `</tbody></table></div>` : `<div class="empty">No meetings logged for this selection yet.</div>`;
     } catch (e) { crmFail(list, e); }
   };
@@ -250,7 +250,7 @@ async function renderDocumentList() {
   el.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
       <input id="dq" placeholder="Title, person, kind…" style="min-width:260px;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:7px 8px" autocomplete="off">
       <button id="dGo">Search</button><span class="spacer" style="flex:1"></span>
-      <button class="add" style="background:var(--olive);color:var(--bg);border:none;font-weight:700;padding:7px 12px;border-radius:6px;cursor:pointer" onclick="crmAddDocument()">+ Add a document link</button>
+      <button class="add" style="background:var(--olive);color:var(--bg);border:none;font-weight:700;padding:7px 12px;border-radius:6px;cursor:pointer" data-click="crmAddDocument()">+ Add a document link</button>
     </div><div id="dList"><p class="muted">Loading…</p></div>`;
   const go = async () => {
     const list = document.getElementById("dList");
@@ -283,7 +283,7 @@ async function renderPlaces() {
     try {
       const rows = await crm("what=aliases"); crmAliases = rows;
       list.innerHTML = rows.length ? `<div class="tblwrap"><table><thead><tr><th>You say</th><th>Means</th><th>Parcel</th><th>Prospect</th><th></th></tr></thead><tbody>` +
-        rows.map(a => `<tr><td><b>${esc(a.alias)}</b></td><td>${esc(a.label)}</td><td>${a.parcel_id ? `parcel ${a.parcel_id}` : ""}${a.lat ? ` <span class="loc" onclick="djLocate(${a.lat}, ${a.lon})">📍</span>` : ""}</td><td>${a.prospect_id ? `<b class="loc" onclick="openProspect(${a.prospect_id})">prospect ${a.prospect_id}</b>` : ""}</td><td><button class="eye" onclick="crmAliasDelete(${a.id})" title="Remove">✕</button></td></tr>`).join("") + `</tbody></table></div>` : `<div class="empty">No named places yet.</div>`;
+        rows.map(a => `<tr><td><b>${esc(a.alias)}</b></td><td>${esc(a.label)}</td><td>${a.parcel_id ? `parcel ${a.parcel_id}` : ""}${a.lat ? ` <span class="loc" data-click="djLocate(${a.lat}, ${a.lon})">📍</span>` : ""}</td><td>${a.prospect_id ? `<b class="loc" data-click="openProspect(${a.prospect_id})">prospect ${a.prospect_id}</b>` : ""}</td><td><button class="eye" data-click="crmAliasDelete(${a.id})" title="Remove">✕</button></td></tr>`).join("") + `</tbody></table></div>` : `<div class="empty">No named places yet.</div>`;
     } catch (e) { crmFail(list, e); }
   };
   let picked = null;
@@ -313,7 +313,7 @@ window.crmEditContact = async function (id) {
   document.getElementById("askBar").style.display = "none";
   let c = { kind: "person", category: "other", tags: [] };
   if (id) { try { c = await crm(`what=contact&id=${id}`); } catch (e) { return crmFail(el, e); } }
-  el.innerHTML = `<button style="margin-bottom:10px" onclick="crmCard=${id ? `{type:'contact',id:${id}}` : "null"}; loadContacts()">← Back</button>
+  el.innerHTML = `<button style="margin-bottom:10px" data-click="crmBack(${id ? `'contact', ${id}` : "null"})">← Back</button>
     <div class="card" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;max-width:900px">
       <h3 style="font-size:15px;margin-bottom:10px">${id ? "Edit contact" : "New contact"}</h3>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
@@ -403,7 +403,7 @@ window.crmEditInteraction = async function (id, presetParticipants) {
   try { crmAliases = await crm("what=aliases"); } catch (e) { crmAliases = []; }
   const parts = (i.participants || []).map(p => ({ contact_id: p.contact_id || p.id, name: p.name, role: p.role || "counterparty" }));
   const localNow = t => { const d = t ? new Date(t) : new Date(); const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000); return z.toISOString().slice(0, 16); };
-  el.innerHTML = `<button style="margin-bottom:10px" onclick="crmCard=${id ? `{type:'interaction',id:${id}}` : "null"}; loadContacts()">← Back</button>
+  el.innerHTML = `<button style="margin-bottom:10px" data-click="crmBack(${id ? `'interaction', ${id}` : "null"})">← Back</button>
     <div class="card" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;max-width:960px">
       <h3 style="font-size:15px;margin-bottom:10px">${id ? "Edit meeting" : "Log a meeting, call or visit"}</h3>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
@@ -461,9 +461,9 @@ window.crmEditInteraction = async function (id, presetParticipants) {
   let parcel = i.parcel ? { id: i.parcel.parcel_id, lat: i.parcel.lat, lon: i.parcel.lon, parcel_no: i.parcel.parcel_no, ko: i.parcel.ko } : (i.parcel_id ? { id: i.parcel_id, lat: i.lat, lon: i.lon } : null);
   if (parcel && parcel.parcel_no) document.getElementById("mfParcel").value = `${parcel.parcel_no} · ${parcel.ko}`;
   const docs = [];
-  const drawParts = () => { document.getElementById("mfParts").innerHTML = parts.map((p, k) => `<span class="chip">${p.contact_id ? "" : "✦ new: "}<b>${esc(p.name)}</b> <span class="muted">· ${esc(p.role === "counterparty" ? "the other side" : p.role)}</span> <span class="loc" onclick="this.closest('.chip').remove(); crmParts.splice(${k},1); crmDrawParts()" title="Remove">✕</span></span>`).join(" ") || `<span class="muted" style="font-size:12px">nobody yet</span>`; };
+  const drawParts = () => { document.getElementById("mfParts").innerHTML = parts.map((p, k) => `<span class="chip">${p.contact_id ? "" : "✦ new: "}<b>${esc(p.name)}</b> <span class="muted">· ${esc(p.role === "counterparty" ? "the other side" : p.role)}</span> <span class="loc" data-click="crmRemovePart(${k}, this)" title="Remove">✕</span></span>`).join(" ") || `<span class="muted" style="font-size:12px">nobody yet</span>`; };
   window.crmParts = parts; window.crmDrawParts = drawParts; drawParts();
-  const drawDocs = () => { document.getElementById("mfDocs").innerHTML = docs.map((d, k) => `<span class="chip">📄 ${esc(d.title)} <span class="muted">· ${esc(d.kind)}</span> <span class="loc" onclick="crmDocs.splice(${k},1); crmDrawDocs()">✕</span></span>`).join(" "); };
+  const drawDocs = () => { document.getElementById("mfDocs").innerHTML = docs.map((d, k) => `<span class="chip">📄 ${esc(d.title)} <span class="muted">· ${esc(d.kind)}</span> <span class="loc" data-click="crmRemoveDoc(${k})">✕</span></span>`).join(" "); };
   window.crmDocs = docs; window.crmDrawDocs = drawDocs;
   let whoPicked = null;
   crmBindContactAc("mfWho", "mfWhoAc", null, pick => { whoPicked = pick; document.getElementById("mfWho").value = pick.name; });
@@ -505,7 +505,7 @@ window.crmEditInteraction = async function (id, presetParticipants) {
 window.crmAddDocument = function (preset) {
   const el = document.getElementById("crmBody");
   document.getElementById("askBar").style.display = "none";
-  el.innerHTML = `<button style="margin-bottom:10px" onclick="crmMode='documents'; loadContacts()">← Back</button>
+  el.innerHTML = `<button style="margin-bottom:10px" data-click="crmShowMode('documents')">← Back</button>
     <div class="card" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;max-width:820px">
       <h3 style="font-size:15px;margin-bottom:10px">Add a document</h3>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -544,8 +544,8 @@ window.crmParcelPopup = async function (parcelId, holderId) {
     const d = await crm(`what=for_target&type=parcel&id=${parcelId}`);
     const n = (d.contacts || []).length, m = (d.interactions || []).length;
     if (!n && !m) { el.innerHTML = ""; return; }
-    el.innerHTML = `<div style="margin-top:6px">👥 ${d.contacts.map(c => `<b class="loc" onclick="crmOpenContact(${c.id})">${esc(c.name)}</b> <span class="muted">(${esc(c.relation)})</span>`).join(", ")}` +
-      (m ? `<br>🤝 ${m} meeting${m > 1 ? "s" : ""} here — last ${esc(fmtDay(d.interactions[0].occurred_at, false))}: <b class="loc" onclick="crmOpenInteraction(${d.interactions[0].id})">${esc(d.interactions[0].title)}</b>` : "") + `</div>`;
+    el.innerHTML = `<div style="margin-top:6px">👥 ${d.contacts.map(c => `<b class="loc" data-click="crmOpenContact(${c.id})">${esc(c.name)}</b> <span class="muted">(${esc(c.relation)})</span>`).join(", ")}` +
+      (m ? `<br>🤝 ${m} meeting${m > 1 ? "s" : ""} here — last ${esc(fmtDay(d.interactions[0].occurred_at, false))}: <b class="loc" data-click="crmOpenInteraction(${d.interactions[0].id})">${esc(d.interactions[0].title)}</b>` : "") + `</div>`;
   } catch (e) { el.innerHTML = ""; }
 };
 // Prospect file: contacts, meetings and documents tied to the prospect.
@@ -555,8 +555,8 @@ async function loadProspectCrm() {
   try {
     const d = await crm(`what=for_target&type=prospect&id=${ppCur.id}`);
     document.getElementById("ppCrmN").textContent = `(${(d.contacts || []).length} · ${(d.interactions || []).length})`;
-    el.innerHTML = ((d.contacts || []).length ? d.contacts.map(c => `<div class="notice"><b class="loc" onclick="crmOpenContact(${c.id})">${esc(c.name)}</b> <span class="muted">· ${esc(c.relation)}${c.role_title ? " · " + esc(c.role_title) : ""}${c.organisation ? " · " + esc(c.organisation) : ""}</span><br><span class="muted" style="font-size:12.5px">${[tel(c.phone), mail(c.email)].filter(Boolean).join(" · ")}</span></div>`).join("") : "") +
-      ((d.interactions || []).length ? d.interactions.map(i => `<div class="notice">${CRM_KIND_ICON[i.kind] || "•"} <span class="muted">${esc(fmtDay(i.occurred_at, i.time_known))}</span> — <b class="loc" onclick="crmOpenInteraction(${i.id})">${esc(i.title)}</b>${i.next_step && !i.next_step_done ? `<br><span style="color:var(--warn);font-size:12.5px">Next: ${esc(i.next_step)}</span>` : ""}</div>`).join("") : "") +
+    el.innerHTML = ((d.contacts || []).length ? d.contacts.map(c => `<div class="notice"><b class="loc" data-click="crmOpenContact(${c.id})">${esc(c.name)}</b> <span class="muted">· ${esc(c.relation)}${c.role_title ? " · " + esc(c.role_title) : ""}${c.organisation ? " · " + esc(c.organisation) : ""}</span><br><span class="muted" style="font-size:12.5px">${[tel(c.phone), mail(c.email)].filter(Boolean).join(" · ")}</span></div>`).join("") : "") +
+      ((d.interactions || []).length ? d.interactions.map(i => `<div class="notice">${CRM_KIND_ICON[i.kind] || "•"} <span class="muted">${esc(fmtDay(i.occurred_at, i.time_known))}</span> — <b class="loc" data-click="crmOpenInteraction(${i.id})">${esc(i.title)}</b>${i.next_step && !i.next_step_done ? `<br><span style="color:var(--warn);font-size:12.5px">Next: ${esc(i.next_step)}</span>` : ""}</div>`).join("") : "") +
       ((d.documents || []).length ? `<div class="notice">${d.documents.map(docChip).join(" ")}</div>` : "") ||
       `<p class="muted">Nobody linked yet — log the first meeting below.</p>`;
   } catch (e) { crmFail(el, e); }
@@ -566,3 +566,9 @@ document.getElementById("ppCrmLog").onclick = () => {
   crmEditInteraction(null, preset);
   setTimeout(() => { const s = document.getElementById("mfProspect"); if (s && ppCur) { s.value = String(ppCur.id); } if (ppCur) document.getElementById("mfTitle").value = `Meeting — ${ppCur.name}`; }, 60);
 };
+
+/* v20: helpers for buttons whose old inline handler was more than one call (see djAct in app-1.js) */
+window.crmBack = function (type, id) { crmCard = type ? { type, id } : null; loadContacts(); };
+window.crmShowMode = function (mode) { crmMode = mode; loadContacts(); };
+window.crmRemovePart = function (k, el) { el?.closest(".chip")?.remove(); window.crmParts.splice(k, 1); window.crmDrawParts(); };
+window.crmRemoveDoc = function (k) { window.crmDocs.splice(k, 1); window.crmDrawDocs(); };

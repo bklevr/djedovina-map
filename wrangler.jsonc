@@ -1,0 +1,14 @@
+{
+  // Deployed by Cloudflare Workers Builds on every push to main (build command: npm run build).
+  "name": "djedovina-app",
+  "main": "worker.js",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": true, "html_handling": "auto-trailing-slash", "not_found_handling": "none" },
+  "routes": [
+    { "pattern": "app.djedovina.com", "custom_domain": true },
+    { "pattern": "djedovina.com", "custom_domain": true },
+    { "pattern": "www.djedovina.com", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+}

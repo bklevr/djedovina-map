@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+supabase
+README.md
+worker.js
+wrangler.jsonc
+package.json
+package-lock.json
+build.mjs
+.assetsignore
+.gitignore

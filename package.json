@@ -1,0 +1,12 @@
+{
+  "name": "djedovina-map",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.112.3",
+    "maplibre-gl": "4.7.1"
+  },
+  "type": "module"
+}

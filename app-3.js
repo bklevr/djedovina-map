@@ -26,14 +26,14 @@ function setKo(selId, ko) {
   s.value = ko || "";
 }
 function eyeBtn(kind, ref, label, on) {
-  return `<button class="eye${on ? " on" : ""}" onclick="djWatch('${kind}', ${ref}, '${jsSafe(label)}', this)" title="${on ? "Watching — changes ring the bell. Click to stop." : "Watch: changes to this will ring the bell"}">👁</button>`;
+  return `<button class="eye${on ? " on" : ""}" data-click="djWatch('${kind}', ${ref}, '${jsSafe(label)}', this)" title="${on ? "Watching — changes ring the bell. Click to stop." : "Watch: changes to this will ring the bell"}">👁</button>`;
 }
 function parcelChip(p, ko) {
   return `<span class="chip">${esc(p.parcel_no)} · ${fmtN(p.area_m2)} m² ` +
-    (p.lat ? `<span class="loc" onclick="djLocate(${p.lat}, ${p.lon})" title="Show on the map">📍</span> ` : "") +
+    (p.lat ? `<span class="loc" data-click="djLocate(${p.lat}, ${p.lon})" title="Show on the map">📍</span> ` : "") +
     `<a href="${esc(regUrl(p.nat_ref))}" target="_blank" rel="noopener" title="Open in the state registry">⚖</a> ` +
     (p.prospect ? `<span style="color:var(--good)" title="Already a prospect">${esc(p.prospect)}</span>`
-                : (p.lat ? `<span class="loc" onclick="djAdd('Parcel ${esc(p.parcel_no)}, ${esc(ko || "")}', ${p.lat}, ${p.lon}, this)" title="Flag as a Djedovina prospect">⚑ flag</span>` : "")) +
+                : (p.lat ? `<span class="loc" data-click="djAdd('Parcel ${esc(p.parcel_no)}, ${esc(ko || "")}', ${p.lat}, ${p.lon}, this)" title="Flag as a Djedovina prospect">⚑ flag</span>` : "")) +
     `</span>`;
 }
 
@@ -100,7 +100,7 @@ async function loadPeople() {
       document.getElementById("peopleN").textContent = rows.length ? `(${rows.length} families)` : "";
       el.innerHTML = `<p class="muted" style="margin-bottom:8px">Surname clusters per municipality — inheritance splits land along family lines, so one family gathering can settle what would otherwise be twenty letters. Click a family to list its people.</p>` +
         (rows.length ? `<div class="tblwrap"><table><thead><tr><th>Family</th><th>Municipality</th><th class="num">People</th><th class="num">Folios</th><th class="num">Parcels</th><th class="num">Area held m²</th></tr></thead><tbody>` +
-        rows.map(f => `<tr><td><b class="loc" style="text-decoration:underline dotted" onclick="pplFamily('${jsSafe(f.surname)}', '${jsSafe(f.ko)}')">${esc(f.surname)}</b></td><td>${esc(f.ko)}</td><td class="num">${f.people}</td><td class="num">${f.folios}</td><td class="num">${f.parcels}</td><td class="num">${fmtN(f.area_held)}</td></tr>`).join("") +
+        rows.map(f => `<tr><td><b class="loc" style="text-decoration:underline dotted" data-click="pplFamily('${jsSafe(f.surname)}', '${jsSafe(f.ko)}')">${esc(f.surname)}</b></td><td>${esc(f.ko)}</td><td class="num">${f.people}</td><td class="num">${f.folios}</td><td class="num">${f.parcels}</td><td class="num">${fmtN(f.area_held)}</td></tr>`).join("") +
         `</tbody></table></div>` : `<div class="empty">No families yet for this selection.</div>`);
       return;
     }
@@ -110,11 +110,11 @@ async function loadPeople() {
       el.innerHTML = `<p class="muted" style="margin-bottom:8px">Folios ranked by opportunity: size (capped so mountain commons don't win), how many holders share it, building zoning, likely-deceased and abroad holders; institutional co-holders pull a folio down. "Known" is how much of the share we can already put a name to.</p>` +
         (rows.length ? `<div class="tblwrap"><table><thead><tr><th>Folio</th><th>Municipality</th><th class="num">Score</th><th class="num">Area m²</th><th class="num">Parcels</th><th class="num">Holders</th><th>Signals</th><th class="num">Known</th><th></th></tr></thead><tbody>` +
         rows.map(f => `<tr>
-          <td><b class="loc" style="text-decoration:underline dotted" title="Open this folio's history" onclick="openFolio(${f.lr_unit_id})">Folio ${esc(f.unit_no)}</b></td>
+          <td><b class="loc" style="text-decoration:underline dotted" title="Open this folio's history" data-click="openFolio(${f.lr_unit_id})">Folio ${esc(f.unit_no)}</b></td>
           <td>${esc(f.ko)}</td><td class="num"><b>${f.score}</b></td><td class="num">${fmtN(f.area)}</td><td class="num">${f.parcels}</td><td class="num">${f.holders}</td>
           <td>${f.building ? `<span class="chip" style="color:var(--good)">building ×${f.building}</span>` : ""}${f.deceased ? `<span class="chip" style="color:var(--crit)">† ${f.deceased}</span>` : ""}${f.abroad ? `<span class="chip">abroad ${f.abroad}</span>` : ""}${f.inst ? `<span class="chip" style="color:var(--warn)">institution ${f.inst}</span>` : ""}${f.prospects ? `<span class="chip" style="color:var(--good)">in pipeline</span>` : ""}${f.agreed_n ? `<span class="chip" style="color:var(--good)">${f.agreed_n} agreed</span>` : ""}</td>
           <td class="num">${pctL(f.known)}%</td>
-          <td style="white-space:nowrap">${eyeBtn("folio", f.lr_unit_id, "Folio " + f.unit_no + " · " + f.ko, f.watched)} ${f.sample_parcel && f.sample_parcel.lat ? `<span class="loc" onclick="djLocate(${f.sample_parcel.lat}, ${f.sample_parcel.lon})" title="Show on the map">📍</span> <a href="${esc(regUrl(f.sample_parcel.nat_ref))}" target="_blank" rel="noopener" title="State registry">⚖</a>` : ""}</td>
+          <td style="white-space:nowrap">${eyeBtn("folio", f.lr_unit_id, "Folio " + f.unit_no + " · " + f.ko, f.watched)} ${f.sample_parcel && f.sample_parcel.lat ? `<span class="loc" data-click="djLocate(${f.sample_parcel.lat}, ${f.sample_parcel.lon})" title="Show on the map">📍</span> <a href="${esc(regUrl(f.sample_parcel.nat_ref))}" target="_blank" rel="noopener" title="State registry">⚖</a>` : ""}</td>
         </tr>`).join("") + `</tbody></table></div>` : `<div class="empty">No folios with 2+ holders yet for this selection.</div>`);
       return;
     }
@@ -123,8 +123,8 @@ async function loadPeople() {
       document.getElementById("peopleN").textContent = rows.length ? `(${rows.length} to review)` : "";
       el.innerHTML = `<p class="muted" style="margin-bottom:8px">Holder lines the matcher could not tie to one person on its own — usually because two people share the normalized name. Link to the right suggestion, or create a new person.</p>` +
         (rows.length ? rows.map(r => `<div class="notice" id="mq-${r.entry_id}"><b>${esc(r.name)}</b>${r.share ? ` · ${esc(r.share)}` : ""} <span class="muted">· Folio ${esc(r.unit_no)} · ${esc(r.ko)} · <span class="chip">${esc(r.source)}</span>${r.address ? " · " + esc(r.address) : ""}</span><br>` +
-          (r.suggest || []).map(s => `<button onclick="djLinkQ(${r.entry_id}, ${s.id}, this)" style="font-size:12px;margin:3px 4px 0 0">link: ${esc(s.name)}${s.address ? " — " + esc(s.address) : ""} (${Math.round((s.sim || 0) * 100)}%)</button>`).join("") +
-          `<button onclick="djNewPerson(${r.entry_id}, this)" style="font-size:12px;margin-top:3px">+ new person</button></div>`).join("")
+          (r.suggest || []).map(s => `<button data-click="djLinkQ(${r.entry_id}, ${s.id}, this)" style="font-size:12px;margin:3px 4px 0 0">link: ${esc(s.name)}${s.address ? " — " + esc(s.address) : ""} (${Math.round((s.sim || 0) * 100)}%)</button>`).join("") +
+          `<button data-click="djNewPerson(${r.entry_id}, this)" style="font-size:12px;margin-top:3px">+ new person</button></div>`).join("")
         : `<div class="empty">Nothing to review — every holder line is tied to a person. ✓</div>`);
       return;
     }
@@ -134,9 +134,9 @@ async function loadPeople() {
     el.innerHTML = `<div class="tblwrap"><table><thead><tr>
       <th>Person</th><th>Address (as registered)</th><th>Status</th><th class="num">Folios</th><th class="num">Parcels</th><th class="num">Area held m²</th><th>Where</th><th></th>
     </tr></thead><tbody>` + rows.map(p => `<tr id="pr-${p.id}">
-      <td><b class="loc" style="text-decoration:underline dotted" title="Open folios and parcels" onclick="togglePerson(${p.id})">${esc(p.name)}</b></td>
+      <td><b class="loc" style="text-decoration:underline dotted" title="Open folios and parcels" data-click="togglePerson(${p.id})">${esc(p.name)}</b></td>
       <td class="muted">${esc(p.address || "")}</td>
-      <td><select class="stgsel" style="max-width:130px" onchange="djPersonStatusQuiet(${p.id}, this)">${PERSON_STATUSES.map(s => `<option value="${s}"${s === p.status ? " selected" : ""}>${s}</option>`).join("")}</select></td>
+      <td><select class="stgsel" style="max-width:130px" data-change="djPersonStatusQuiet(${p.id}, this)">${PERSON_STATUSES.map(s => `<option value="${s}"${s === p.status ? " selected" : ""}>${s}</option>`).join("")}</select></td>
       <td class="num">${p.folios}</td><td class="num">${p.parcels}</td><td class="num">${fmtN(p.area_held)}</td>
       <td>${(p.kos || []).map(k => `<span class="chip">${esc(k)}</span>`).join("")}</td>
       <td>${eyeBtn("person", p.id, p.name, false)}</td>
@@ -176,7 +176,7 @@ window.togglePerson = async function (id) {
   try {
     const h = await api(`what=person_holdings&id=${id}`, KEY);
     tr.innerHTML = `<td colspan="8" style="background:var(--panel2)">` + (h.length ? h.map(f =>
-      `<div class="notice"${f.ended_at ? ' style="opacity:.55"' : ""}><b class="loc" style="text-decoration:underline dotted" title="Open this folio's history" onclick="openFolio(${f.lr_unit_id})">Folio ${esc(f.unit_no)}</b> ${eyeBtn("folio", f.lr_unit_id, "Folio " + f.unit_no + " · " + f.ko, f.watched)} <span class="muted">· k.o. ${esc(f.ko)} · share ${esc(f.share_text || "?")}${f.share_frac != null ? ` (${pctL(f.share_frac)}%)` : ""} · ${f.co_holders} co-holder(s) · <span class="chip">${esc(f.source)}</span>${f.address ? ` · ${esc(f.address)}` : ""}${f.ended_at ? ` · <b class="drem">no longer on the sheet since ${esc(String(f.ended_at).slice(0, 10))}</b>` : ""}</span><br>` +
+      `<div class="notice"${f.ended_at ? ' style="opacity:.55"' : ""}><b class="loc" style="text-decoration:underline dotted" title="Open this folio's history" data-click="openFolio(${f.lr_unit_id})">Folio ${esc(f.unit_no)}</b> ${eyeBtn("folio", f.lr_unit_id, "Folio " + f.unit_no + " · " + f.ko, f.watched)} <span class="muted">· k.o. ${esc(f.ko)} · share ${esc(f.share_text || "?")}${f.share_frac != null ? ` (${pctL(f.share_frac)}%)` : ""} · ${f.co_holders} co-holder(s) · <span class="chip">${esc(f.source)}</span>${f.address ? ` · ${esc(f.address)}` : ""}${f.ended_at ? ` · <b class="drem">no longer on the sheet since ${esc(String(f.ended_at).slice(0, 10))}</b>` : ""}</span><br>` +
       (f.parcels || []).map(p => parcelChip(p, f.ko)).join(" ") + `</div>`).join("") : `<span class="muted">No holdings recorded.</span>`) + `</td>`;
   } catch (e) { tr.innerHTML = `<td colspan="7" class="muted">Could not load holdings: ${esc(e.message)}</td>`; }
 };
@@ -248,7 +248,7 @@ async function loadActivity() {
       }
       el.innerHTML = rows.map(ev => `<div class="evt">
         <span class="when">${fmtWhen(ev.at)}</span> ${ev.watched ? `<span class="chip" style="color:var(--warn)">👁 watched</span>` : ""}<br>
-        <b class="loc" style="text-decoration:underline dotted" onclick="openFolio(${ev.lr_unit_id})">Folio ${esc(ev.unit_no)}</b> ${eyeBtn("folio", ev.lr_unit_id, "Folio " + ev.unit_no + " · " + ev.ko, ev.watched)} <span class="muted">· ${esc(ev.ko)}</span> — ${esc(ev.summary || "")}<br>
+        <b class="loc" style="text-decoration:underline dotted" data-click="openFolio(${ev.lr_unit_id})">Folio ${esc(ev.unit_no)}</b> ${eyeBtn("folio", ev.lr_unit_id, "Folio " + ev.unit_no + " · " + ev.ko, ev.watched)} <span class="muted">· ${esc(ev.ko)}</span> — ${esc(ev.summary || "")}<br>
         <div style="margin:6px 0">${diffChips(ev)}</div>
         <div>${(ev.parcels || []).map(p => parcelChip(p, ev.ko)).join(" ")}</div>
       </div>`).join("");
@@ -261,7 +261,7 @@ async function loadActivity() {
         const list = await api(`what=folio_lookup&q=${encodeURIComponent(q)}&ko=${encodeURIComponent(ko)}`, KEY);
         if (!list.length) { el.innerHTML = `<div class="empty">No folio matches "${esc(q)}"${ko ? " in " + esc(ko) : ""}. Folios appear here once the harvest has read a parcel that belongs to them.</div>`; return; }
         if (list.length > 1) {
-          el.innerHTML = `<p class="muted">"${esc(q)}" names ${list.length} folios — choose one:</p>` + list.map(f => `<div class="notice"><b class="loc" style="text-decoration:underline dotted" onclick="openFolio(${f.lr_unit_id})">Folio ${esc(f.unit_no)}</b> <span class="muted">· ${esc(f.ko)}</span></div>`).join("");
+          el.innerHTML = `<p class="muted">"${esc(q)}" names ${list.length} folios — choose one:</p>` + list.map(f => `<div class="notice"><b class="loc" style="text-decoration:underline dotted" data-click="openFolio(${f.lr_unit_id})">Folio ${esc(f.unit_no)}</b> <span class="muted">· ${esc(f.ko)}</span></div>`).join("");
           return;
         }
         actUnit = list[0].lr_unit_id;
@@ -289,7 +289,7 @@ async function loadActivity() {
       const rows = await api(`what=watch_list`, KEY);
       document.getElementById("actN").textContent = rows.length ? `(${rows.length} watched)` : "";
       el.innerHTML = rows.length ? `<div class="tblwrap"><table><thead><tr><th>Watching</th><th>Kind</th><th>Last change</th><th>Since</th><th></th></tr></thead><tbody>` +
-        rows.map(w => `<tr><td><b class="loc" style="text-decoration:underline dotted" onclick="${w.kind === "folio" ? `openFolio(${w.ref_id})` : w.kind === "person" ? `pplFamily('${jsSafe(w.detail)}', '')` : `setView('activity')`}">${esc(w.detail || w.label || "")}</b></td><td><span class="chip">${esc(w.kind)}</span></td><td class="muted">${w.last_change ? fmtWhen(w.last_change) : "none yet"}</td><td class="muted">${fmtWhen(w.created_at).slice(0, 10)}</td><td><button class="eye on" onclick="djWatch('${w.kind}', ${w.ref_id}, '', this); setTimeout(loadActivity, 400)" title="Stop watching">👁 stop</button></td></tr>`).join("") +
+        rows.map(w => `<tr><td><b class="loc" style="text-decoration:underline dotted" data-click="${w.kind === "folio" ? `openFolio(${w.ref_id})` : w.kind === "person" ? `pplFamily('${jsSafe(w.detail)}', '')` : `setView('activity')`}">${esc(w.detail || w.label || "")}</b></td><td><span class="chip">${esc(w.kind)}</span></td><td class="muted">${w.last_change ? fmtWhen(w.last_change) : "none yet"}</td><td class="muted">${fmtWhen(w.created_at).slice(0, 10)}</td><td><button class="eye on" data-click="djWatch('${w.kind}', ${w.ref_id}, '', this); reloadActivitySoon()" title="Stop watching">👁 stop</button></td></tr>`).join("") +
         `</tbody></table></div>` : `<div class="empty">Nothing watched yet. Click 👁 next to any folio, person or parcel — in the prospect ledger, the People list, Hot folios, or a folio's history — and its changes will ring the bell.</div>`;
       return;
     }
@@ -297,7 +297,7 @@ async function loadActivity() {
       const rows = await api(`what=conflicts&limit=200`, KEY);
       document.getElementById("actN").textContent = rows.length ? `(${rows.length} folios)` : "";
       el.innerHTML = `<p class="muted" style="margin-bottom:8px">Folios where the cadastre's possessors and the land-registry owners (from your extracts) do not agree. Every one is a title-settlement lead: the family has a problem they usually don't know about, and you arrive with the fix.</p>` +
-        (rows.length ? rows.map(c => `<div class="evt"><b class="loc" style="text-decoration:underline dotted" onclick="openFolio(${c.lr_unit_id})">Folio ${esc(c.unit_no)}</b> <span class="muted">· ${esc(c.ko)}</span><br>
+        (rows.length ? rows.map(c => `<div class="evt"><b class="loc" style="text-decoration:underline dotted" data-click="openFolio(${c.lr_unit_id})">Folio ${esc(c.unit_no)}</b> <span class="muted">· ${esc(c.ko)}</span><br>
           <div style="margin-top:6px"><span class="muted">Only in the cadastre:</span> ${(c.only_cadastre || []).map(n => `<span class="chip dchg">${esc(n)}</span>`).join(" ") || "—"}</div>
           <div><span class="muted">Only in the land registry:</span> ${(c.only_lr || []).map(n => `<span class="chip dchg">${esc(n)}</span>`).join(" ") || "—"}</div>
           <div class="muted" style="font-size:12px;margin-top:4px">Cadastre: ${(c.cad_names || []).map(esc).join("; ")}<br>Land registry: ${(c.lr_names || []).map(esc).join("; ")}</div></div>`).join("")
@@ -330,3 +330,5 @@ document.getElementById("ppPrint").onclick = () => {
     <script>setTimeout(function(){window.print()},300)<\/script></body></html>`);
   w.document.close();
 };
+
+window.reloadActivitySoon = () => setTimeout(loadActivity, 400);

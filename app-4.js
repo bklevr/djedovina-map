@@ -19,10 +19,10 @@ const FEATURES = [
   { t: "Contacts — everyone we meet", v: "contacts", m: "contacts", d: "Brokers, owners, heirs, lawyers, notaries, officials: one card per person or organisation with phone, email, how we met, and every parcel, prospect and folio they are tied to. Log a meeting and the people in it are created automatically.", h: "Contacts tab → People & organisations. + New contact, or + Log a meeting. Every parcel popup and prospect file shows who is tied to it." },
   { t: "Ask — questions in plain words", v: "contacts", m: "ask", d: "\"Tell me about the guy we met at our house back in September\", \"who is the Sotheby's agent\", \"meetings at our house last month\", \"the contract from Sotheby's\" — the answer comes back as a profile card with the meetings, documents and parcels behind it. Named places (our house, Marko's office) make the questions natural.", h: "💬 Ask in the header, or the Ask tab under Contacts. Manage the named places under Named places." },
   { t: "Court notices", v: "map", d: "Probate and title-correction notices harvested hourly from the courts, matched to parcels on the map with days-left-to-respond.", h: "Court notices button; blue rings on the map." },
-  { t: "Notifications & sign-in", v: "map", d: "The bell shows every change since you last looked, plus court notices and watched-folio changes. Each team member signs in with their own Google account.", h: "Settings ⚙ for the shared Google Maps key (Street View in popups). Lock signs out." },
+  { t: "Notifications & sign-in", v: "map", d: "The bell shows every change since you last looked, plus court notices and watched-folio changes. David and Alma each sign in with an emailed link or 6-digit code; nobody else can.", h: "Settings ⚙ for the shared Google Maps key (Street View in popups). Sign out is in the toolbar (☰ menu on a phone)." },
 ];
 function renderFeatures() {
-  document.getElementById("featList").innerHTML = FEATURES.map((f, i) => `<div class="fcard"><h4>${esc(f.t)}</h4><p>${esc(f.d)}</p><p class="muted" style="margin-top:6px"><b>How:</b> ${esc(f.h)}</p><button style="margin-top:8px;font-size:12px" onclick="featGo(${i})">Show me →</button></div>`).join("");
+  document.getElementById("featList").innerHTML = FEATURES.map((f, i) => `<div class="fcard"><h4>${esc(f.t)}</h4><p>${esc(f.d)}</p><p class="muted" style="margin-top:6px"><b>How:</b> ${esc(f.h)}</p><button style="margin-top:8px;font-size:12px" data-click="featGo(${i})">Show me →</button></div>`).join("");
 }
 window.featGo = function (i) {
   const f = FEATURES[i];
@@ -71,7 +71,7 @@ async function loadWorklist() {
         <span class="spacer" style="flex:1"></span>
         <a href="${esc(regUrl(w.nat_ref))}" target="_blank" rel="noopener">Registry: this parcel</a>
         <a href="https://ispu.mgipu.hr/" target="_blank" rel="noopener">Planning (ISPU)</a>
-        <span class="loc" onclick="djLocate(${w.lat}, ${w.lon})">📍</span>
+        <span class="loc" data-click="djLocate(${w.lat}, ${w.lon})">📍</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
         <input placeholder="folio no. (zk. ul.)" id="wu-${w.parcel_id}" style="width:130px;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:6px 8px">
@@ -82,7 +82,7 @@ async function loadWorklist() {
         <input placeholder="encumbrances (sheet C), one line" id="we-${w.parcel_id}" style="flex:1;min-width:180px;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:6px 8px">
       </div>
       <textarea placeholder="owners, one per line: Name | share | flags (no-oib, deceased, abroad)" id="wo-${w.parcel_id}" rows="3" style="width:100%;margin-top:8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:8px;font:12.5px/1.5 ui-monospace,monospace"></textarea>
-      <div style="margin-top:8px"><button class="add" style="background:var(--olive);color:var(--bg);border:none;font-weight:700;padding:7px 14px;border-radius:6px;cursor:pointer" onclick="djSaveExtract(${w.parcel_id}, this)">Save extract</button></div>
+      <div style="margin-top:8px"><button class="add" style="background:var(--olive);color:var(--bg);border:none;font-weight:700;padding:7px 14px;border-radius:6px;cursor:pointer" data-click="djSaveExtract(${w.parcel_id}, this)">Save extract</button></div>
     </div>`).join("");
   } catch (e) {
     el.innerHTML = `<div class="empty">Could not load the queue: ${esc(e.message)}</div>`;
@@ -224,7 +224,7 @@ async function pickResult(it) {
     }
     inner += `<br><a href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" rel="noopener">Google Maps</a> · <a href="https://www.google.com/maps?layer=c&cbll=${lat},${lon}" target="_blank" rel="noopener">Street View</a> · <a href="${esc(regUrl(m && m.nat_ref))}" target="_blank" rel="noopener">${m ? "Registry: this parcel" : "Land registry"}</a>`;
     if (!m || !m.prospect) {
-      inner += `<br><button class="add" onclick="djAdd('${esc(label).replace(/'/g, "\\'")}', ${lat}, ${lon}, this)">+ Add to Djedovina</button>`;
+      inner += `<br><button class="add" data-click="djAdd('${esc(jsSafe(label))}', ${lat}, ${lon}, this)">+ Add to Djedovina</button>`;
     }
   } catch (e) {
     inner += `<br><span class="muted">Lookup failed: ${esc(e.message)}</span>`;
@@ -301,7 +301,7 @@ setInterval(() => { if (booted) loadAlerts(); }, 90000);
   try {
     const hp = new URLSearchParams(location.hash.replace(/^#/, ""));
     if (hp.get("error")) {
-      keyErr.textContent = "Google sign-in failed: " + (hp.get("error_description") || hp.get("error")).replace(/\+/g, " ") + " — use the team access key below.";
+      keyErr.textContent = "Sign-in link did not work: " + (hp.get("error_description") || hp.get("error")).replace(/\+/g, " ") + " — request a new link.";
       history.replaceState(null, "", location.pathname + location.search);
     }
   } catch (e) {}
@@ -310,15 +310,7 @@ setInterval(() => { if (booted) loadAlerts(); }, 90000);
   }
   try {
     const { data } = SUPA ? await SUPA.auth.getSession() : { data: null };
-    const session = data?.session;
-    if (session) {
-      AUTH_TOKEN = session.access_token;
-      try { await api("what=status", ""); KEY = ""; boot(); return; }
-      catch (e) {
-        keyErr.textContent = (session.user?.email || "This account") +
-          " is signed in but not on the team list — ask David to add it.";
-      }
-    }
+    if (await enterWithSession(data?.session)) return;
   } catch (e) { /* no session */ }
   gate.style.display = "flex";
 })();

@@ -279,7 +279,7 @@ begin
         execute 'select ''Folio '' || unit_no from public.lr_unit where id = $1' into l using p_id;
       end if;
     elsif p_type = 'person' and to_regclass('public.person') is not null then
-      execute 'select name from public.person where id = $1' into l using p_id;
+      execute 'select display_name from public.person where id = $1' into l using p_id;
     elsif p_type = 'heir' then
       if to_regclass('public.heir') is not null then
         execute 'select name from public.heir where id = $1' into l using p_id;

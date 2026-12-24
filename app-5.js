@@ -89,7 +89,7 @@ function linkChip(l) {
   }
   if (l.target_type === "prospect") return `<span class="chip"><b class="loc" data-click="openProspect(${l.target_id})" title="Open the prospect file">${esc(l.label || "Prospect " + l.target_id)}</b><span class="muted"> · ${esc(l.relation)}</span></span>`;
   if (l.target_type === "contact") return `<span class="chip"><b class="loc" data-click="crmOpenContact(${l.target_id})">${esc(l.label || "Contact " + l.target_id)}</b><span class="muted"> · ${esc(l.relation)}</span></span>`;
-  if (l.target_type === "folio") return `<span class="chip"><b class="loc" data-click="openFolio(${l.target_id})">${esc(l.label || "Folio " + l.target_id)}</b><span class="muted"> · ${esc(l.relation)}</span></span>`;
+  if (l.target_type === "folio") return `<span class="chip"><b class="loc" data-click="openFolio(${l.target_id})">${esc(regText(l.label) || "register entry")}</b><span class="muted"> · ${esc(l.relation)}</span></span>`;
   if (l.target_type === "person") return `<span class="chip"><b class="loc" data-click="pplFamily('${jsSafe(l.label || "")}', '')">${esc(l.label || "Person " + l.target_id)}</b><span class="muted"> · registry · ${esc(l.relation)}</span></span>`;
   return `<span class="chip">${esc(l.label || l.target_type + " " + l.target_id)}<span class="muted"> · ${esc(l.relation)}</span></span>`;
 }

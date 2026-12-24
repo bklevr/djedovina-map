@@ -1,6 +1,8 @@
 /* ---------- features list & guided tour ---------- */
 const FEATURES = [
-  { t: "Map of the whole territory", v: "map", d: "102,000 parcels across Split, Solin, Klis, Stobreč, Podstrana and the Kaštela edge. Zoomed out, one stage-coloured dot per parcel; zoomed in, boundaries and numbers. Click any parcel for area, owners known, and links to Google, Street View and the state registry.", h: "Pan and zoom; use Filters for municipality, stage, size, zoning, owners known, score. The map remembers where you left off." },
+  { t: "Today", v: "today", d: "Your first screen: next steps, court deadlines, the pipeline, the best folios to work on, registry changes this week, and a health check on the data.", h: "Click any line to open it. Data health shows what is missing and takes you to it." },
+  { t: "Sites — join parcels into one plot", v: "sites", d: "Tap neighbouring parcels to see them as one site: total area, whether they touch, how much is buildable, and the most you can pay for the land at the profit you want.", h: "Sites → New site, or ◫ Start a site on any parcel. Save it as a draft or add it to Operations." },
+  { t: "Map of the whole territory", v: "map", d: "Every parcel read so far, from the Kaštela edge through Split, Solin, Klis and Podstrana to the island of Vis. Zoomed out, one stage-coloured dot per parcel; zoomed in, boundaries and numbers. Click any parcel for area, owners known, and links to Google, Street View and the state registry.", h: "Pan and zoom; use Filters for municipality, stage, size, zoning, owners known, score. The map remembers where you left off." },
   { t: "Search: addresses, buildings, parcels", v: "map", d: "One box, four sources: our own parcels (type a number like 1924/4), the state address register (exact house numbers with the parcel under them), named buildings and businesses, and OpenStreetMap.", h: "Type and wait a moment — results drop down. Click to fly there; ⚑ Flag adds it to the pipeline in one click." },
   { t: "Area selection", v: "map", d: "Draw a rectangle and every parcel inside becomes one prospect — for a hillside, a street, or a family's scattered plots.", h: "Press ▭ Area, drag on the map, name the selection. Escape cancels." },
   { t: "Research queue", v: "research", d: "Unread parcels, workable sizes first. Open the land-registry portal from each card, read sheet B, type the owners. Saving records the folio, links it, and feeds the map colours and scoring.", h: "Owners one per line as Name | share | flags (no-oib, deceased, abroad)." },
@@ -31,7 +33,7 @@ window.featGo = function (i) {
   if (f.m && f.v === "contacts") { crmMode = f.m; crmCard = null; }
   setView(f.v);
 };
-const TOUR = [0, 1, 4, 5, 6, 8, 9, 10, 13, 15, 16, 17];
+const TOUR = [0, 2, 3, 1, 6, 7, 8, 10, 11, 12, 15, 17, 18, 19];
 let tourAt = -1;
 function tourShow() {
   const card = document.getElementById("tourCard");
@@ -59,7 +61,7 @@ async function loadWorklist() {
   // keep the KO chooser in sync with loaded data
   const rSel = document.getElementById("rKo");
   const cur = rSel.value;
-  const kos = [...new Set(allParcels.features.map(f => f.properties.ko).filter(Boolean))].sort();
+  const kos = koNames.length ? koNames : [...new Set(allParcels.features.map(f => f.properties.ko).filter(Boolean))].sort();
   rSel.innerHTML = `<option value="">All</option>` + kos.map(k => `<option ${k === cur ? "selected" : ""}>${esc(k)}</option>`).join("");
   rSel.value = cur;
   try {
@@ -297,6 +299,8 @@ document.getElementById("swOn").addEventListener("change", pushNotifyPref);
 document.getElementById("swNotices").addEventListener("change", pushNotifyPref);
 setInterval(() => { if (booted) loadAlerts(); }, 90000);
 (async () => {
+  // wait until every script has run, so a fast sign-in never meets half an app
+  if (document.readyState === "loading") await new Promise(r => document.addEventListener("DOMContentLoaded", r, { once: true }));
   // Supabase reports sign-in failures in the URL hash (#error=…&error_description=…): show them.
   try {
     const hp = new URLSearchParams(location.hash.replace(/^#/, ""));

@@ -1,11 +1,21 @@
 # Djedovina · Karta
 
-Internal property-layer map for the Split hinterland: cadastral parcels colour-coded by pipeline stage, live court-notice leads, Google Maps / Street View / land-registry links per parcel.
+Land research map for the Split area. App: https://app.djedovina.com/ · public page: https://djedovina.com/ · [Open Items](https://app.djedovina.com/open-items)
 
-Data is served by a key-gated endpoint; the page asks for the team access key on first load. No credentials live in this repository.
+Every commit to `main` is built and published by Cloudflare Workers Builds (`npm run build`, then `wrangler deploy`).
 
-Site: https://bklevr.github.io/djedovina-map/ - moved from davidranderson1 to the bklevr organization on 2026-10-03; the old address redirects.
+| File | What it holds |
+|---|---|
+| `worker.js`, `wrangler.jsonc` | addresses, security headers, files that are never served |
+| `build.mjs` | copies the two browser libraries into `vendor/` and stops if a hash differs |
+| `index.html` | screens and styles |
+| `app-1.js` | client configuration, map, parcel loading (unchanged since v19) |
+| `app-plus.js` | email sign-in, safe button handler, buildable overlay |
+| `app-2.js` to `app-5.js` | parcels and Operations, People and Activity, Research and search, Contacts |
+| `app-ux.js` | messages, shareable addresses, table sort and export, data use, expired sign-ins |
+| `app-today.js` | Today: next steps, deadlines, changes, data health |
+| `app-sites.js` | Sites: join parcels, check them, work out the land price |
+| `landing/` | the public page in nine languages |
+| `supabase/` | database migration and the `crm` function |
 
-v19 (14 Sep 2026): Contacts — people and organisations we meet, meetings and calls, documents, named places, and "Ask" in plain words. Backend sources under `supabase/`.
-
-Publishing: GitHub Pages serves the `gh-pages` branch. A release is pushed to `main` (source of record, incl. `supabase/`) and the site files (`index.html`, `app-1..5.js`, `open-items.html`, `landing/`, `README.md`, `.nojekyll`) to `gh-pages`; verify each file by blob SHA on both branches, then load the live URL. Open Items item 21 tracks moving the Pages source to `main`.
+No keys, contact details or financial plans belong in this repository.

@@ -19,48 +19,58 @@ tr:last-child td{border-bottom:0}
 .o{color:var(--warn)} .d{color:var(--olive)} .who{white-space:nowrap;color:var(--sea)}
 a{color:var(--sea)} code{background:var(--bg);padding:1px 4px;border-radius:4px;font-size:12px}
 tr:target td{background:#26363f}
+h2{font-size:16px;margin:26px 0 8px}
+@media(max-width:640px){table,tbody,tr,td{display:block}tr:first-child{display:none}td{border:0;padding:4px 12px}tr{border-bottom:1px solid var(--line);padding:8px 0}}
 .foot{color:var(--ink2);font-size:13px;margin-top:18px}
 </style>
 </head>
 <body>
 <main>
 <h1>Open Items — Djedovina map</h1>
-<p class="sub">Decisions, questions and features not yet done. Updated with each release — last 24 Dec 2026 (v21). Items needing David sit at the top.</p>
+<p class="sub">Updated 24 Dec 2026 (v22). What needs David comes first.</p>
+<h2>Needs David</h2>
 <table>
-<tr><th>#</th><th>Item</th><th>Status</th><th>Next action</th><th>Holds it</th></tr>
-<tr id="item-23"><td>23</td><td>v20 release (new address, email sign-in, security headers) and v21 (items 27 to 29)</td><td class="o">Published — v21 on 24 Dec 2026. Not yet opened with a real sign-in</td><td>Once the two users exist: open the app, check the data service accepts the new address, sign in, then forward the old github.io address</td><td class="who">Claude</td></tr>
-<tr id="item-24"><td>24</td><td>Contacts service (crm) update: allow https://app.djedovina.com</td><td class="o">Open · waits for 13</td><td>Change made; commit and deploy together with item 14</td><td class="who">Claude</td></tr>
-<tr id="item-25"><td>25</td><td>Sites: tap neighbouring parcels to join them into one plot; shows whether they touch, how much is buildable, owners, and the most to pay for the land</td><td class="d">Done — 24 Dec 2026 (v21). The sums match the Klis forecast sheet</td><td>Try it on the Klis parcels</td><td class="who">—</td></tr>
-<tr id="item-26" style="background:#2a2230"><td>26</td><td>Supabase shows "Exceeding usage limits" (free plan, seen 17 Dec 2026). A likely cause is fixed in v21: the app downloaded all map dots again after every small save, and now keeps them for 12 hours</td><td class="o">Open · one cause fixed</td><td>Claude reads the usage page once connected (item 13) and says whether a bigger plan is needed</td><td class="who">Claude</td></tr>
-<tr id="item-27"><td>27</td><td>Today: first screen with next steps, court deadlines, best folios, registry changes and a data-health check</td><td class="d">Done — 24 Dec 2026 (v21)</td><td>—</td><td class="who">—</td></tr>
-<tr id="item-28"><td>28</td><td>Repairs: dossier prints itself again; stored papers in Contacts open again; share totals checked while typing owners; an expired sign-in asks for a new link; filters stay while moving the map; phone layouts</td><td class="d">Done — 24 Dec 2026 (v21)</td><td>—</td><td class="who">—</td></tr>
-<tr id="item-29"><td>29</td><td>Everyday use: sort any table, export to a spreadsheet, links to a parcel, prospect or folio, working Back button, Operations search and stage filters, buildable status and filter</td><td class="d">Done — 24 Dec 2026 (v21)</td><td>—</td><td class="who">—</td></tr>
-<tr id="item-30"><td>30</td><td>Site drafts are kept on one device only; save them in the database so both of you see them</td><td class="o">Open · waits for 13</td><td>Small table plus two calls in the data service</td><td class="who">Claude</td></tr>
-<tr id="item-31"><td>31</td><td>Public page: the footer no longer says "draft". It still needs a privacy notice for the enquiry form, which collects names and contact details</td><td class="o">Open · decision</td><td>Say who answers privacy requests and how long enquiries are kept; Claude writes it in the nine languages</td><td class="who">David</td></tr>
-<tr id="item-13" style="background:#2a2230"><td>13</td><td>Database connection for Claude: the connector still reaches only the work project (checked 24 Dec 2026). Items 6, 7, 8, 14, 16, 19, 24, 26 and 30 wait for it</td><td class="o">Open · needs David</td><td>Claude app — Settings — Connectors — Add custom connector. Name: Supabase_Djedovina. Address: https://mcp.supabase.com/mcp?project_ref=zoojmmcdnyciadzktqnx. Sign in with the login that owns bklevr Ventures; reply "connected"</td><td class="who">David</td></tr>
-<tr id="item-14"><td>14</td><td>Deploy the contacts backend (v19): migration <code>20260914_crm_contacts_meetings.sql</code>, seed with the Sotheby's visit, edge function <code>crm</code>; verify "tell me about the guy we met at our house back in September" returns the broker's card in the live app</td><td class="o">Open · waits for 13</td><td>apply_migration ×2 — the table migration from the repository, the seed from Drive PRIVATE/Real Estate (it holds contact details, so it stays out of the public repository) — then deploy_edge_function crm (verify_jwt off, auth delegated to map-data), test in the Claude Browser pane</td><td class="who">Claude</td></tr>
-<tr id="item-15"><td>15</td><td>Sotheby's brokerage agreement (Kučine) — the owner sends the broker the seven amendments (Croatian wording in section 8 of the <a href="https://docs.google.com/document/d/1qEETCW2tRY3_fo_v_FPn_xyduf4wBkxsafM7NVLg-mQ/edit">clause review</a>) and asks for the revised draft, signed price list, general terms, insurance policy details and the written buyer-side commission disclosure; then one hour with a Croatian attorney before signing</td><td class="o">Open · target 21 Sep 2026</td><td>David forwards the review and the Croatian text to the owner; report the broker's answer here</td><td class="who">David → owner</td></tr>
-<tr id="item-16"><td>16</td><td>Land-registry extract for folio 905 k.o. Kučine (parcels 1245/4 and 1245/5) — confirm sole ownership, encumbrances in sheet C, and that the house is registered and permitted, before the owner signs anything</td><td class="o">Open</td><td>Claude reads the folio in the app's Research queue and records the holders; David confirms marital-property and permit facts with the owner</td><td class="who">Claude → David</td></tr>
-<tr id="item-17"><td>17</td><td>Attach the contract PDF ("Sothebys - ugovor.pdf") to the Kučine prospect's document vault and link it to the contacts record</td><td class="o">Open · after 14</td><td>Upload through the app (Operations → Kučine prospect → Documents) in the Claude Browser pane with the team key, then link from the Contacts document</td><td class="who">Claude (David types the key)</td></tr>
-<tr id="item-18"><td>18</td><td>Decision: switch on the AI-written answer sentence in Ask (optional — the rule-based answer works without it)</td><td class="o">Open · decision</td><td>Say yes and Claude adds <code>ANTHROPIC_API_KEY</code> (and optional <code>ANTHROPIC_MODEL</code>) to the djedovina project secrets — the key is never written anywhere else</td><td class="who">David</td></tr>
-<tr id="item-19"><td>19</td><td>Kučine house prospect — confirm the flagged prospect carries both parcels (1245/4 and 1245/5) and add folio 905 to its share ledger with the owner as holder</td><td class="o">Open · after 13</td><td>Check in the database, fix links, then the seed's place aliases ("our house") resolve automatically</td><td class="who">Claude</td></tr>
-<tr id="item-20"><td>20</td><td>Save the uploaded contract PDF into Drive PRIVATE/Real Estate next to the translation and the review</td><td class="d">Done — 14 Sep 2026</td><td>—</td><td class="who">—</td></tr>
-<tr id="item-21"><td>21</td><td>Publishing: Cloudflare Workers Builds deploys main on every commit (Worker djedovina-app; Cloudflare GitHub app now has bklevr/djedovina-map and pitchpro-pathways only)</td><td class="d">Done — 17 Dec 2026 (2 builds, both succeeded; libraries' SHA-384 checked in the build)</td><td>—</td><td class="who">—</td></tr>
-<tr id="item-22"><td>22</td><td>Repository goes private (decided 17 Dec 2026) — this also takes the 14 Sep contacts-seed history out of public view</td><td class="o">Open · after the new address is live</td><td>Rename to djedovina-app, make private; new public bklevr/djedovina-map with only the forwarding pages (approved 17 Dec 2026)</td><td class="who">Claude</td></tr>
-<tr id="item-1"><td>1</td><td>djedovina.com registered at Cloudflare (17 Dec 2026, renews 17 Dec 2027, auto-renew on, registrant details redacted in WHOIS)</td><td class="d">Done — 17 Dec 2026</td><td>—</td><td class="who">—</td></tr>
-<tr id="item-2"><td>2</td><td>djedovina.hr — <b>registered to someone else</b> (checked 17 Dec 2026); the landing page link to an address there was removed</td><td class="o">Open · watch</td><td>Revisit only if it comes up for sale; djedovina.com is the address</td><td class="who">David</td></tr>
-<tr id="item-3" style="background:#2a2230"><td>3</td><td>Sign-in settings. Done 17 Dec 2026: app address, return list, team list of two. Still to do: the two sign-in users, sign-ups off, the 6-digit code in the email</td><td class="o">Open · needs David first</td><td>David: in <a href="https://supabase.com/dashboard/project/zoojmmcdnyciadzktqnx/auth/users">Supabase — Users</a> create the two users with any throwaway password; reply "users". Claude does the rest</td><td class="who">David → Claude</td></tr>
-<tr id="item-4"><td>4</td><td>Sign-in by email link only, two people. Sender: Resend from no-reply@djedovina.com</td><td class="o">Open · app side built</td><td>David creates the Resend account and pastes its key once into Supabase SMTP settings; Claude adds the DNS records and tests a link</td><td class="who">David → Claude</td></tr>
-<tr id="item-5"><td>5</td><td>Dependency alerts + secret scanning on the repository</td><td class="o">Open</td><td>Repository settings, Code security</td><td class="who">Claude</td></tr>
-<tr id="item-6"><td>6</td><td>Database backup routine confirmed (plan-dependent)</td><td class="o">Open</td><td>Check plan tier, schedule an export if needed</td><td class="who">Claude</td></tr>
-<tr id="item-7"><td>7</td><td>Sign-in rate-limit values recorded in the security register</td><td class="o">Open</td><td>Read from the dashboard, note in the register</td><td class="who">Claude</td></tr>
-<tr id="item-8"><td>8</td><td>Remove the <code>?key=</code> fallback from the data endpoint and retire the shared team key</td><td class="o">Open · after item 4</td><td>Once both of you have signed in by email: map-data redeploy without the fallback, team key replaced by an unshared random value</td><td class="who">Claude</td></tr>
-<tr id="item-9"><td>9</td><td>Security headers on the public landing page and the app (real headers, not only page tags)</td><td class="o">Built — 17 Dec 2026, goes live with item 23</td><td>Worker djedovina-app sends HSTS, Content-Security-Policy with frame-ancestors none, nosniff, X-Frame-Options, referrer and permissions policies</td><td class="who">Claude</td></tr>
-<tr id="item-10"><td>10</td><td>Security register and audit handoff document in the project folder</td><td class="o">Open</td><td>Write to the PRIVATE project folder (secret names and rotation dates only, never values)</td><td class="who">Claude</td></tr>
-<tr id="item-11"><td>11</td><td>Security hardening release v18 (headers, escaping, pinned libraries, key rotation, header-borne key)</td><td class="d">Done — 14 Sep 2026</td><td>—</td><td class="who">—</td></tr>
-<tr id="item-12"><td>12</td><td>Row-Level Security + function lockdown on the database</td><td class="d">Done — 14 Sep 2026</td><td>—</td><td class="who">—</td></tr>
+<tr><th>#</th><th>Item</th><th>Status</th><th>What to do</th></tr>
+<tr id="item-3"><td>3</td><td>Sign in to the app for the first time</td><td class="o">Ready: both users exist, sign-ups are off, a sign-in email was sent to David on 24 Dec 2026</td><td><a href="https://app.djedovina.com/">app.djedovina.com</a>: enter your email, open the link in the message, reply "signed in". If the link has expired, ask for a new one (at most 2 emails an hour)</td></tr>
+<tr id="item-4"><td>4</td><td>Email sender for the second person. The built-in sender is limited and may only reach the project owner</td><td class="o">Needs an account</td><td>Create a free account at <a href="https://resend.com/signup">resend.com</a>, make one API key, paste it once in <a href="https://supabase.com/dashboard/project/zoojmmcdnyciadzktqnx/auth/smtp">Supabase, SMTP settings</a>. Claude does the address records, the email text and the test</td></tr>
+<tr id="item-26"><td>26</td><td>Database plan. Free plan: 500 MB and <b>no backups</b>. Was 540 MB; 490 MB since 24 Dec 2026, with nothing deleted</td><td class="o">Decision</td><td>(a) Paid plan: daily backups and more room (recommended), or (b) stay free and let Claude remove the 91 MB of change-log copies made by the harvest; still no backups</td></tr>
+<tr id="item-31"><td>31</td><td>Privacy notice for the enquiry form on the public page</td><td class="o">Decision</td><td>Say who answers privacy requests and how long enquiries are kept; Claude writes it in the nine languages</td></tr>
+<tr id="item-15"><td>15</td><td>House agreement: send the requested changes to the broker before signing (details in Drive)</td><td class="o">Open, was due 21 Sep 2026</td><td>Say what the broker answered</td></tr>
+<tr id="item-16"><td>16</td><td>House agreement: get a fresh land-registry extract. The number in the draft differs from the number in our data; ours is the cadastre sheet, so this may be normal, but it must be checked</td><td class="o">Open</td><td>Order the extract; save it in Research</td></tr>
+<tr id="item-18"><td>18</td><td>AI-written answer sentence in Ask (optional; Ask works without it)</td><td class="o">Decision</td><td>Yes or no</td></tr>
 </table>
-<p class="foot">Board format per working preference: pending items live here, not only in chat.</p>
+<h2>Claude</h2>
+<table>
+<tr><th>#</th><th>Item</th><th>Status</th><th>Next step</th></tr>
+<tr id="item-23"><td>23</td><td>Move everyone to app.djedovina.com</td><td class="o">After item 3</td><td>Forward the old github.io address</td></tr>
+<tr id="item-22"><td>22</td><td>Repository private, with a public one holding only the forwarding pages. Also save the source of all six database functions there</td><td class="o">After item 23</td><td>Rename, make private, create the forwarding repository</td></tr>
+<tr id="item-8"><td>8</td><td>Retire the shared access key</td><td class="o">After items 3 and 4</td><td>Remove it from the data service and the sign-in screen</td></tr>
+<tr id="item-17"><td>17</td><td>Attach the house agreement PDF to the prospect</td><td class="o">After item 3</td><td>Upload in the app</td></tr>
+<tr id="item-24"><td>24</td><td>Repository copy of the contacts service: two address lines behind the live version</td><td class="o">Open</td><td>Commit with item 22</td></tr>
+<tr id="item-30"><td>30</td><td>Site drafts are kept on one device; share them through the database</td><td class="o">Open</td><td>Small table and two calls</td></tr>
+<tr id="item-34"><td>34</td><td>Owner refresher: the state register refuses many runs. Re-read the 7,121 parcels that had been dropped</td><td class="o">Running since 24 Dec 2026</td><td>Check the queue in a week</td></tr>
+<tr id="item-5"><td>5</td><td>Dependency alerts and secret scanning on the repository</td><td class="o">Open</td><td>With item 22</td></tr>
+<tr id="item-2"><td>2</td><td>djedovina.hr is registered to someone else</td><td class="o">Watch</td><td>Revisit only if it comes up for sale</td></tr>
+</table>
+<h2>Done</h2>
+<table>
+<tr><th>#</th><th>Item</th><th>Date</th></tr>
+<tr id="item-36"><td>36</td><td>Two registers kept apart: the app called cadastre sheets "folios". Saving a land-registry extract could have replaced the holders of an unrelated sheet. Fixed before any extract was saved</td><td class="d">24 Dec 2026</td></tr>
+<tr id="item-35"><td>35</td><td>Buildable status for all 12,252 parcels on Vis (was empty)</td><td class="d">24 Dec 2026</td></tr>
+<tr id="item-33"><td>33</td><td>Owner refresher no longer drops parcels when the state register refuses it</td><td class="d">24 Dec 2026</td></tr>
+<tr id="item-32"><td>32</td><td>Harvest access key no longer appears in web addresses or logs, and was replaced</td><td class="d">24 Dec 2026</td></tr>
+<tr id="item-14"><td>14</td><td>Contacts and Ask are live: tables, service, first contacts, meeting and document</td><td class="d">24 Dec 2026</td></tr>
+<tr id="item-19"><td>19</td><td>House prospect carries both parcels</td><td class="d">24 Dec 2026</td></tr>
+<tr id="item-13"><td>13</td><td>Database access for Claude: through the dashboard in David's Chrome</td><td class="d">24 Dec 2026</td></tr>
+<tr id="item-6"><td>6</td><td>Backup check: the free plan has none (see item 26)</td><td class="d">24 Dec 2026</td></tr>
+<tr id="item-7"><td>7</td><td>Sign-in limits read: 2 emails an hour, 30 checks per 5 minutes per address</td><td class="d">24 Dec 2026</td></tr>
+<tr id="item-10"><td>10</td><td>Security register written in the private Drive folder</td><td class="d">24 Dec 2026</td></tr>
+<tr id="item-9"><td>9</td><td>Security headers on the app and the public page</td><td class="d">24 Dec 2026</td></tr>
+<tr id="item-25"><td>25, 27, 28, 29</td><td>v21: Sites, Today, repairs, sorting, export, links, phone layouts</td><td class="d">24 Dec 2026</td></tr>
+<tr id="item-1"><td>1, 21</td><td>djedovina.com registered; every commit publishes itself</td><td class="d">17 Dec 2026</td></tr>
+<tr id="item-11"><td>11, 12, 20</td><td>Security hardening, database lockdown, agreement saved in Drive</td><td class="d">14 Sep 2026</td></tr>
+</table>
+<p class="foot">Pending items live here, not only in chat.</p>
 </main>
 </body>
 </html>

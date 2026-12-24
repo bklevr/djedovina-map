@@ -1,4 +1,4 @@
-/* Djedovina · Karta v21 — Today: what needs doing, what changed, and whether the data is healthy. */
+/* Djedovina · Karta — Today: what needs doing, what changed, and whether the data is healthy. */
 let todayAt = 0, todayData = null;
 const TODAY_TTL = 5 * 60e3;
 // calendar days in Croatia: 0 is today, -1 is yesterday
@@ -42,7 +42,7 @@ function healthRows(d) {
     add(!n, n ? c.text(n) : c.text(0).replace(/^0/, "No"), n ? `opsPick('${k}')` : "", "Show");
   }
   if (d.review) add(!d.review.length, d.review.length ? `${d.review.length >= 100 ? "100 or more" : d.review.length} owner line${d.review.length === 1 ? "" : "s"} waiting to be matched to a person` : "Every owner line is matched to a person", d.review.length ? "todayGo('people', 'review')" : "", "Review");
-  if (d.conflicts) add(!d.conflicts.length, d.conflicts.length ? `${plural(d.conflicts.length, "folio")} where the cadastre and land registry disagree` : "No cadastre and land registry disagreements", d.conflicts.length ? "todayGo('activity', 'conflicts')" : "", "Open");
+  if (d.conflicts) add(!d.conflicts.length, d.conflicts.length ? `${plural(d.conflicts.length, "place")} where the cadastre and land registry disagree` : "No cadastre and land registry disagreements", d.conflicts.length ? "todayGo('activity', 'conflicts')" : "", "Open");
   if (d.notices) {
     const old = d.notices.filter(n => n.expires_at && dueIn(n.expires_at) < 0).length;
     if (old) add(false, `${plural(old, "court notice")} past the deadline still listed`);
@@ -90,8 +90,8 @@ function todayHtml(d) {
       <section class="tcard"><h3>Court deadlines</h3>${d.err.notices ? `<p class="muted">Court notices did not load.</p>` : list(due.slice(0, 8).map(({ n, in: k }) => `<li>${when(k)}<div>${pins.has(n.case_no) ? `<b class="loc" data-click="noticeMap('${jsSafe(n.case_no)}')">${esc(n.case_no)}</b> <span class="chip" style="color:var(--sea)">on our map</span>` : `<b>${esc(n.case_no || "Notice")}</b>`}<br><span class="muted">${esc(n.title || "")}${n.ko_hint ? " · " + esc(n.ko_hint) : ""}</span></div></li>`), "No open deadlines.", "notices")}</section>
       <section class="tcard"><h3>Pipeline</h3>${opsData.length ? STAGE_GROUPS.map(g => { const n = opsData.filter(g.test).length; return `<div class="funnel"><span>${g.label}</span><i><u style="width:${100 * n / max}%;background:${g.color}"></u></i><b>${n}</b></div>`; }).join("") : `<p class="muted">No prospects yet. Add them from the map.</p>`}</section>
       <section class="tcard"><h3>Data health <span class="chip" style="color:${todoN ? "var(--warn)" : "var(--good)"}">${todoN ? todoN + " to look at" : "all good"}</span></h3><ul class="rows">${health.map(h => `<li><span class="mark ${h.ok ? "ok" : "no"}">${h.ok ? "✓" : "!"}</span><div>${h.text}${h.action ? ` <button class="mini" data-click="${h.action}">${h.label}</button>` : ""}</div></li>`).join("")}</ul></section>
-      <section class="tcard"><h3>Best folios to work on</h3>${d.err.hot ? `<p class="muted">The ranking did not load.</p>` : list((d.hot || []).map(f => `<li><span class="due">${esc(f.score)}</span><div><b class="loc" data-click="openFolio(${f.lr_unit_id})">Folio ${esc(f.unit_no)}</b> <span class="muted">${esc(f.ko)} · ${fmtN(f.area)} m² · ${plural(f.holders, "holder")} · ${pctL(f.known)}% known</span></div></li>`), "The ranking fills in as folios with two or more holders are read.", "hot")}</section>
-      <section class="tcard"><h3>Changed this week</h3>${d.err.changes ? `<p class="muted">Changes did not load.</p>` : list((d.changes || []).slice(0, 8).map(c => `<li><span class="due">${esc(fmtDay(c.at, false).slice(0, -5))}</span><div><b class="loc" data-click="openFolio(${c.lr_unit_id})">Folio ${esc(c.unit_no)}</b> <span class="muted">${esc(c.ko)}</span><br>${esc(c.summary || "")}</div></li>`), "No registry changes in the last 7 days.", "changes")}</section>
+      <section class="tcard"><h3>Best sheets to work on</h3>${d.err.hot ? `<p class="muted">The ranking did not load.</p>` : list((d.hot || []).map(f => `<li><span class="due">${esc(f.score)}</span><div><b class="loc" data-click="openFolio(${f.lr_unit_id})">${esc(unitLabel(f.unit_no))}</b> <span class="muted">${esc(f.ko)} · ${fmtN(f.area)} m² · ${plural(f.holders, "holder")} · ${pctL(f.known)}% known</span></div></li>`), "The ranking fills in as sheets with two or more holders are read.", "hot")}</section>
+      <section class="tcard"><h3>Changed this week</h3>${d.err.changes ? `<p class="muted">Changes did not load.</p>` : list((d.changes || []).slice(0, 8).map(c => `<li><span class="due">${esc(fmtDay(c.at, false).slice(0, -5))}</span><div><b class="loc" data-click="openFolio(${c.lr_unit_id})">${esc(unitLabel(c.unit_no))}</b> <span class="muted">${esc(c.ko)}</span><br>${esc(regText(c.summary))}</div></li>`), "No registry changes in the last 7 days.", "changes")}</section>
     </div>`;
 }
 async function renderToday() {

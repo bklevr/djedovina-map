@@ -1,4 +1,4 @@
-/* Djedovina · Karta v21 — shared behaviour, loaded after app-5.js.
+/* Djedovina · Karta — shared behaviour, loaded after app-5.js.
    Messages, links you can share, sortable and exportable tables, lighter data use, expired sign-ins. */
 
 /* ---------- messages instead of browser pop-ups ---------- */

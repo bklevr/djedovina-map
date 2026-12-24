@@ -26,7 +26,7 @@ const mapLink = (a, city) => a ? `<a href="https://www.google.com/maps/search/${
 const catChip = c => c ? `<span class="chip">${esc(c)}</span>` : "";
 
 function crmNotDeployed(el) {
-  el.innerHTML = `<div class="empty">The contacts service is not switched on yet — the database part of this feature is waiting for the Supabase connection (Open Items board, item 13). The screens are in place; nothing is lost.</div>`;
+  el.innerHTML = `<div class="empty">Contacts, meetings and Ask are built but not switched on yet. They are waiting for the database connection: <a href="open-items.html#item-13" target="_blank" rel="noopener">Open Items, item 13</a>.</div>`;
 }
 function crmFail(el, e) {
   if (e.message === "not deployed") return crmNotDeployed(el);
@@ -128,7 +128,9 @@ function contactCardHtml(c, compact) {
   return `<div class="evt">${head}${links}${people}${intHtml}${docs}${notes}</div>`;
 }
 function docChip(d) {
-  const url = d.external_url || (d.storage_path ? `javascript:crmVaultOpen('${jsSafe(d.storage_path)}')` : "");
+  // stored papers open through a button: the security policy blocks javascript: links
+  if (!d.external_url && d.storage_path) return `<span class="chip">📄 <b class="loc" data-click="crmVaultOpen('${jsSafe(d.storage_path)}')">${esc(d.title)}</b><span class="muted"> · ${esc(d.kind)}</span></span>`;
+  const url = /^https?:/i.test(d.external_url || "") ? d.external_url : "";
   return `<span class="chip">📄 ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(d.title)}</a>` : esc(d.title)}<span class="muted"> · ${esc(d.kind)}${d.status ? ", " + esc(d.status) : ""}${d.issued_on ? " · " + esc(fmtDay(d.issued_on, false)) : ""}</span></span>`;
 }
 function docRow(d) {

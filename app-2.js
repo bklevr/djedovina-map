@@ -1,3 +1,12 @@
+/* ---------- two registers, two numberings ----------
+   The harvest reads the cadastre: each number is a POSSESSION SHEET (posjedovni list), which says who
+   uses the land. A land-registry FOLIO (zk. uložak) says who owns it and has its own numbers; folios
+   read by us are stored as "ZK 905". Never show one as the other. */
+const isFolioNo = no => /^ZK /.test(String(no ?? ""));
+const unitLabel = no => isFolioNo(no) ? "Folio " + String(no).slice(3) : "Sheet " + (no || "?");
+const regText = t => String(t ?? "").replace(/\bFolio (ZK )?(\d[\w/]*)/g, (_, zk, n) => (zk ? "Folio " : "Sheet ") + n);
+const REG_HELP = `<b>Sheet</b> = possession sheet in the cadastre (who uses the land). <b>Folio</b> = land-registry folio, zk. uložak (who owns it). The numbers are not the same: check the folio before anyone signs.`;
+
 /* ---------- notices ---------- */
 function daysLeft(d) {
   if (!d) return null;
@@ -216,6 +225,7 @@ function ledgerRow(en) {
   return `<div class="notice"><b>${esc(en.name)}</b>${en.share_text ? ` · ${esc(en.share_text)}` : ""}${shr} <span class="chip">${esc(en.source || "?")}</span>${flags ? " " + flags : ""}<br>` +
     (en.address ? `<span class="muted">${esc(en.address)}</span><br>` : "") + person + `</div>`;
 }
+let ledgerFor = null;
 async function loadLedger() {
   const el = document.getElementById("ppLedger");
   el.innerHTML = `<p class="muted">Loading…</p>`;
@@ -223,21 +233,27 @@ async function loadLedger() {
     const d = await api(`what=ledger&prospect=${ppCur.id}`, KEY);
     const folios = d.folios || [];
     lastLedger = folios;
-    document.getElementById("ppLedN").textContent = folios.length ? `(${folios.length} folio${folios.length > 1 ? "s" : ""})` : "";
-    if (folios.length && !document.getElementById("lhUnit").value) document.getElementById("lhUnit").value = folios[0].unit_no || "";
-    if (!folios.length) { el.innerHTML = `<p class="muted">No land-registry folio recorded yet — add the first holder below and the folio is created automatically.</p>`; return; }
-    el.innerHTML = folios.map(f => {
+    document.getElementById("ppLedN").textContent = folios.length ? `(${folios.length} sheet${folios.length > 1 ? "s" : ""} or folio${folios.length > 1 ? "s" : ""})` : "";
+    if (ledgerFor !== ppCur.id) { // a number typed for another prospect must not follow us here
+      ledgerFor = ppCur.id;
+      for (const id of ["lhUnit", "lhName", "lhShare", "lhAddr"]) document.getElementById(id).value = "";
+    }
+    if (!folios.length) { el.innerHTML = `<p class="muted">No holders recorded yet — add the first one below.</p>`; return; }
+    const noFolio = !folios.some(f => isFolioNo(f.unit_no));
+    el.innerHTML = `<p class="muted" style="font-size:12px">${REG_HELP}</p>` + (noFolio ? `<p style="font-size:12.5px;margin-top:6px;color:var(--warn)">Land-registry folio not read yet. The holders below come from the cadastre only.</p>` : "") + folios.map(f => {
       const known = Math.min(1, f.known || 0), contacted = Math.min(known, f.contacted || 0), agreed = Math.min(contacted, f.agreed || 0);
+      const silent = (f.entries || []).filter(e => e.share_frac == null).length;
       const segs = [[agreed, "var(--good)"], [contacted - agreed, "var(--warn)"], [known - contacted, "var(--sea)"], [1 - known, "#5c6a75"]];
       const bar = `<div style="display:flex;height:12px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin:8px 0 3px">` +
         segs.map(([w, c]) => w > 0.0005 ? `<i style="flex:${w};background:${c}"></i>` : "").join("") + `</div>` +
         `<div class="muted" style="font-size:11.5px;margin-bottom:4px">known ${pctL(known)}% · contacted ${pctL(contacted)}% · agreed ${pctL(agreed)}%` +
-        (known < 0.999 ? ` · <b style="color:var(--terra)">missing ${pctL(1 - known)}%</b>` : agreed > 0.999 ? ` · <b style="color:var(--good)">ready to buy ✓</b>` : ` · all holders known ✓`) + `</div>`;
+        (known < 0.999 && silent ? ` · <span style="color:var(--warn)">${silent} holder${silent > 1 ? "s" : ""} with no share stated in the register</span>`
+          : known < 0.999 ? ` · <b style="color:var(--terra)">missing ${pctL(1 - known)}%</b>` : agreed > 0.999 ? ` · <b style="color:var(--good)">ready to buy ✓</b>` : ` · all holders known ✓`) + `</div>`;
       return `<div style="border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:10px">` +
-        `<b class="loc" style="text-decoration:underline dotted" title="Open this folio's history in Activity" data-click="openFolio(${f.lr_unit_id})">Folio ${esc(f.unit_no || "?")}</b> ${eyeBtn("folio", f.lr_unit_id, "Folio " + (f.unit_no || "?") + " · " + (f.ko || ""), !!f.watched)} <span class="muted">· k.o. ${esc(f.ko || "?")}${f.parcels && f.parcels.length ? ` · parcel ${f.parcels.map(esc).join(", ")}` : ""}</span>` +
+        `<b class="loc" style="text-decoration:underline dotted" title="Open its history in Activity" data-click="openFolio(${f.lr_unit_id})">${esc(unitLabel(f.unit_no || "?"))}</b> ${eyeBtn("folio", f.lr_unit_id, unitLabel((f.unit_no || "?")) + " · " + (f.ko || ""), !!f.watched)} <span class="muted">· k.o. ${esc(f.ko || "?")}${f.parcels && f.parcels.length ? ` · parcel ${f.parcels.map(esc).join(", ")}` : ""}</span>` +
         (f.plomba ? ` <span class="chip" style="color:var(--crit)">⚠ plomba</span>` : "") +
         (f.read_at ? ` <span class="muted" style="font-size:11px">extract read ${esc(String(f.read_at).slice(0, 10))}</span>` : "") +
-        bar + ((f.entries || []).map(ledgerRow).join("") || `<p class="muted" style="margin-top:6px">No holders recorded on this folio yet.</p>`) + `</div>`;
+        bar + ((f.entries || []).map(ledgerRow).join("") || `<p class="muted" style="margin-top:6px">No holders recorded here yet.</p>`) + `</div>`;
     }).join("");
   } catch (e) { el.innerHTML = `<p class="muted">Could not load the ledger: ${esc(e.message)}</p>`; }
 }

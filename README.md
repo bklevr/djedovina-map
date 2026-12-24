@@ -16,6 +16,8 @@ Every commit to `main` is built and published by Cloudflare Workers Builds (`npm
 | `app-today.js` | Today: next steps, deadlines, changes, data health |
 | `app-sites.js` | Sites: join parcels, check them, work out the land price |
 | `landing/` | the public page in nine languages |
-| `supabase/` | database migration and the `crm` function |
+| `supabase/` | database migrations and the `crm` function (all applied and live, 24 Dec 2026) |
+
+**Two registers, two numberings.** The harvest reads the cadastre: each number is a possession sheet (posjedovni list), shown as "Sheet 913". Land-registry folios (zk. uložak) typed from an extract are stored as `ZK 905` and shown as "Folio 905". Never look one up as the other.
 
 No keys, contact details or financial plans belong in this repository.

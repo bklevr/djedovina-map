@@ -150,6 +150,95 @@ button.more{display:none;font-size:17px;padding:4px 12px}
   #filters label{width:100%}
   .maplibregl-popup-content{max-width:86vw}
 }
+/* v21 */
+header{position:relative}
+#searchWrap{max-width:none}
+.vtabs{order:9;width:100%;overflow-x:auto;scrollbar-width:none;background:none;border:none;padding:0}
+.vtabs button{white-space:nowrap}
+#mapwrap{flex:1;position:relative;display:flex;min-width:0}
+#maptools{position:absolute;top:10px;left:10px;z-index:6;display:flex;flex-direction:column;gap:4px;align-items:stretch}
+#maptools button{background:var(--panel);text-align:left;padding:7px 11px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#maptools button.on{background:var(--olive)}
+#maptools button.has{border-color:var(--warn);color:var(--warn)}
+#legendBtn{border:none;padding:0;background:none;font-size:12px;font-weight:600}
+#legend.shut > div{display:none!important}
+body.siting #legend{display:none!important}
+.viewhead{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+.add{background:var(--olive);color:var(--bg);border-color:var(--olive);font-weight:700}
+.mini{font-size:12px;padding:2px 8px;color:var(--sea)}
+.small{font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:12px 0 16px;background:var(--line);gap:1px}
+.kpi{background:var(--panel);border:none;border-radius:0;padding:12px 14px;text-align:left;color:var(--ink2);display:block}
+.kpi b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+button.kpi:hover{background:var(--panel2)}
+.tgrid{columns:3 340px;column-gap:14px}
+.tcard{break-inside:avoid;margin-bottom:14px}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.tcard h3,#siteTray h3{font-size:14px;margin-bottom:8px}
+.rows{list-style:none;padding:0}
+.rows li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+.rows li:first-child{border-top:none;padding-top:0}
+.rows li > div{flex:1;min-width:0}
+.due{flex:none;color:var(--ink2);font-variant-numeric:tabular-nums}
+li > .due{width:92px;font-size:12.5px}
+.due.soon{color:var(--warn);font-weight:600}.due.bad{color:var(--crit);font-weight:600}
+.mark{flex:none;width:18px;height:18px;border-radius:50%;text-align:center;font:700 11px/18px system-ui;color:var(--bg)}
+.mark.ok{background:var(--good)}.mark.no{background:var(--warn)}
+.funnel{display:grid;grid-template-columns:140px 1fr 32px;gap:10px;align-items:center;font-size:13px;padding:4px 0}
+.funnel i{height:10px;background:var(--panel2);border-radius:3px;overflow:hidden}.funnel u{display:block;height:100%}
+.funnel b{text-align:right;font-variant-numeric:tabular-nums}
+.opsbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.opsbar input{flex:1 1 220px;max-width:320px;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:7px 10px}
+.opsbar button{font-size:13px}
+.tblbar{display:flex;justify-content:flex-end;margin-bottom:6px}
+.tblbar button{font-size:12px;padding:3px 9px}
+th.sortable{cursor:pointer;white-space:nowrap}th.sortable:hover{color:var(--ink)}
+th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
+.sharesum{font-size:12.5px;margin-top:5px;font-variant-numeric:tabular-nums}
+.popact{display:flex;gap:6px;margin-top:8px}
+.popact button{font-size:12px;padding:4px 9px}
+#ppGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.ledgerform{display:grid;grid-template-columns:110px 1fr 130px 1fr 170px;gap:6px;margin-top:12px}
+#toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;width:min(92vw,460px)}
+.toast{background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 12px;display:flex;gap:10px;align-items:start;justify-content:space-between;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.toast.bad{background:var(--crit)}
+.toast button{border:none;color:inherit;padding:0 4px}
+#siteTray{width:370px}
+.trayhead{display:flex;justify-content:space-between;align-items:start;margin-bottom:8px}
+#siteTray h3{margin:14px 0 6px}
+.siteparcels div{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 0}
+.siteparcels div > span:last-of-type{margin-left:auto;font-variant-numeric:tabular-nums}
+.siteparcels button{padding:2px 9px}
+.sum{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;font-variant-numeric:tabular-nums}
+.sum span{color:var(--ink2)}
+.sum.big{font-size:16px;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:4px}.sum.big span{color:var(--ink)}.sum.big b{color:var(--good)}
+.sum.bad b,.sumbad{color:var(--crit)}
+.siteform{border-top:1px solid var(--line);padding:8px 0;margin-top:6px}.siteform + .siteform{margin-top:0}
+.siteform summary{cursor:pointer;font-weight:600;font-size:13px}
+.siteform label{display:grid;grid-template-columns:1fr 104px 40px;gap:8px;align-items:center;font-size:13px;margin-top:6px}
+.siteform input,.trayfoot input{background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:6px 8px;width:100%}
+.siteform em{font-style:normal;color:var(--ink2);font-size:12px}
+.trayfoot{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:sticky;bottom:-12px;background:var(--panel);padding:10px 0 12px;margin-top:10px;border-top:1px solid var(--line)}
+.trayfoot input{grid-column:1/-1}
+@media (max-width:900px){
+  .tools{top:46px}
+  .oview{padding:12px}
+  .oview .sub{display:none}
+  .oview input:not([type=checkbox]):not([type=file]),.oview select{min-width:0!important;max-width:100%}
+  .acwrap,.acwrap input{width:100%}
+  #ppGrid,.ledgerform{grid-template-columns:1fr}
+  #ppGrid > *{grid-column:auto!important;min-width:0}
+  #maptools button{padding:9px 11px;font-size:13px}
+  #siteTray.open{width:auto;inset:auto 0 0 0;height:52%;border-top:1px solid var(--line);z-index:9}
+  body.siting #maptools button:not(#siteBtn):not(#baseBtn){display:none}
+  .funnel{grid-template-columns:128px 1fr 28px}
+  li > .due{width:78px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:last-child:nth-child(odd){grid-column:1/-1}
+  #legend{bottom:56px}
+  #tourCard{right:8px;left:8px;width:auto}
+}
+@media (pointer:coarse){#areaBtn{display:none}} /* drawing a box needs a mouse; Site does the same by tapping */
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -177,8 +266,26 @@ button.more{display:none;font-size:17px;padding:4px 12px}
 
 <header>
   <div class="brand">Djedovina <span>· Karta</span></div>
+  <div id="searchWrap">
+    <input id="searchIn" placeholder="Search an address, parcel number, building or business  ( / )" aria-label="Search" autocomplete="off">
+    <button id="searchGo" title="Search">⌕</button>
+    <div id="searchRes"></div>
+  </div>
+  <span id="stats" hidden></span>
+  <button id="moreBtn" class="more" aria-expanded="false" aria-controls="tools" title="Tools">☰</button>
+  <div id="tools" class="tools">
+  <button id="bellBtn" data-m="Notifications" title="Notifications">🔔<span id="bellN"></span></button>
+  <button id="askBtn" title="Ask about anyone we have met — a name, a place, a month">💬 Ask</button>
+  <button id="helpBtn" title="Features and guided tour">? Features</button>
+  <button id="settingsBtn" data-m="Settings" title="Settings">⚙</button>
+  <button id="noticesBtn">Court notices</button>
+  <button id="refreshBtn" title="Reload data from the database">Refresh</button>
+  <button id="lockBtn" title="Sign out on this device">Sign out</button>
+  </div>
   <nav class="vtabs" id="vtabs">
+    <button data-v="today">Today</button>
     <button data-v="map" class="on">Map</button>
+    <button data-v="sites">Sites</button>
     <button data-v="research">Research</button>
     <button data-v="people">People</button>
     <button data-v="contacts">Contacts</button>
@@ -186,28 +293,6 @@ button.more{display:none;font-size:17px;padding:4px 12px}
     <button data-v="ops">Operations</button>
     <button data-v="sales">Sales</button>
   </nav>
-  <div id="searchWrap">
-    <input id="searchIn" placeholder="Search exact address (e.g. Ivankova 33, Stobreč), building, or business…" autocomplete="off">
-    <button id="searchGo" title="Search">⌕</button>
-    <div id="searchRes"></div>
-  </div>
-  <span id="stats">loading…</span>
-  <div class="spacer"></div>
-  <button id="moreBtn" class="more" aria-expanded="false" aria-controls="tools" title="Tools">☰</button>
-  <div id="tools" class="tools">
-  <button id="baseBtn" title="Switch base map">Satellite</button>
-  <button id="zonesBtn" title="Show buildable zones (ISPU) and colour parcels by whether they are inside them">⌂ Buildable</button>
-  <button id="lblBtn" class="on" data-m="Parcel numbers" title="Show or hide parcel numbers (visible when zoomed in)">#</button>
-  <button id="areaBtn" title="Draw a rectangle — every parcel inside is added to the list as one selection">▭ Area</button>
-  <button id="bellBtn" data-m="Notifications" title="Notifications">🔔<span id="bellN"></span></button>
-  <button id="askBtn" title="Ask about anyone we have met — a name, a place, a month">💬 Ask</button>
-  <button id="helpBtn" title="Features and guided tour">? Features</button>
-  <button id="settingsBtn" data-m="Settings" title="Settings">⚙</button>
-  <button id="filtersBtn">Filters</button>
-  <button id="noticesBtn">Court notices</button>
-  <button id="refreshBtn" title="Reload data from the database">Refresh</button>
-  <button id="lockBtn" title="Sign out on this device">Sign out</button>
-  </div>
 </header>
 
 <div id="filters">
@@ -235,6 +320,13 @@ button.more{display:none;font-size:17px;padding:4px 12px}
       <option value="forest">Forest (šuma)</option>
       <option value="mixed">Mixed</option>
     </select></label>
+  <label>Buildable zone
+    <select id="fBuild">
+      <option value="">Any</option>
+      <option value="in">Fully inside</option>
+      <option value="some">Fully or partly inside</option>
+      <option value="out">Outside</option>
+    </select></label>
   <label>Owners recorded
     <select id="fOwn">
       <option value="">Any</option>
@@ -256,7 +348,17 @@ button.more{display:none;font-size:17px;padding:4px 12px}
 </div>
 
 <main>
-  <div id="map"></div>
+  <div id="mapwrap"><div id="map"></div>
+    <div id="maptools" role="toolbar" aria-label="Map tools">
+      <button id="filtersBtn">Filters</button>
+      <button id="zonesBtn" title="Show buildable zones (ISPU) and colour parcels by whether they are inside them">⌂ Buildable</button>
+      <button id="siteBtn" title="Join neighbouring parcels into one building site">◫ Site</button>
+      <button id="baseBtn" title="Switch base map">Satellite</button>
+      <button id="lblBtn" class="on" title="Show or hide parcel numbers (visible when zoomed in)"># Numbers</button>
+      <button id="areaBtn" title="Draw a rectangle — every parcel inside is added to the list as one selection">▭ Area</button>
+    </div>
+  </div>
+  <aside id="siteTray"></aside>
   <aside id="side"><h2>Live court notices <span class="muted" id="ncount"></span></h2><div id="nlist"></div></aside>
 
   <aside id="settingsSide">
@@ -275,6 +377,17 @@ button.more{display:none;font-size:17px;padding:4px 12px}
     <p class="muted" style="margin:8px 0 4px;font-size:12px">Every change to prospects, contacts, tasks, owners and engagements is audit-logged in the database; this panel shows what happened since you last looked.</p>
     <div id="alist"></div>
   </aside>
+
+  <div class="oview" id="todayView">
+    <h2>Today <span class="muted" id="todayDate"></span></h2>
+    <div id="todayBody"></div>
+  </div>
+
+  <div class="oview" id="sitesView">
+    <div class="viewhead"><h2>Sites</h2><button id="siteNew" class="add">New site</button></div>
+    <p class="sub">Neighbouring parcels joined into one building plot. Drafts stay on this device; add a site to Operations to share it.</p>
+    <div id="sitesBody"></div>
+  </div>
 
   <div class="oview" id="researchView">
     <h2>Research — the extract-reading queue</h2>
@@ -354,11 +467,11 @@ button.more{display:none;font-size:17px;padding:4px 12px}
     <button id="ppBack" style="margin-bottom:10px">← Back to Operations</button>
     <button id="ppPrint" style="margin-bottom:10px;margin-left:6px" title="A printable one-page dossier for a family visit: parcels, folios, holders, heirs">🖨 Print dossier</button>
     <h2 id="ppTitle"></h2>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start" id="ppGrid">
+    <div id="ppGrid">
       <div class="card" style="grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px">
         <h3 style="font-size:14px;margin-bottom:8px">Share ledger — who owns what <span class="muted" id="ppLedN"></span></h3>
         <div id="ppLedger"></div>
-        <div style="display:grid;grid-template-columns:110px 1fr 130px 1fr 170px;gap:6px;margin-top:12px">
+        <div class="ledgerform">
           <input placeholder="Folio no." id="lhUnit" title="Land-registry folio (zk. uložak) number">
           <input placeholder="Holder's name, exactly as the registry writes it" id="lhName">
           <input placeholder="Share (e.g. 3/48)" id="lhShare">
@@ -407,6 +520,8 @@ button.more{display:none;font-size:17px;padding:4px 12px}
   </div>
 </main>
 
+<div id="toasts" aria-live="polite"></div>
+
 <div id="tourCard">
   <b id="tourTitle"></b><span class="muted" id="tourStep" style="float:right;font-size:12px"></span>
   <p id="tourText" class="muted" style="margin:6px 0 10px;font-size:13px"></p>
@@ -418,6 +533,7 @@ button.more{display:none;font-size:17px;padding:4px 12px}
 </div>
 
 <div id="legend">
+<button id="legendBtn" aria-expanded="true">Legend ▾</button>
 <div id="legendZones" hidden>
   <div><b>Buildable zones (ISPU spatial plans — for orientation only)</b></div>
   <div><i style="background:#8FBF7F"></i> Inside a buildable zone</div>
@@ -439,11 +555,14 @@ button.more{display:none;font-size:17px;padding:4px 12px}
 </div>
 </div>
 
-<script src="app-1.js?v=20"></script>
-<script src="app-plus.js?v=20"></script>
-<script src="app-2.js?v=20"></script>
-<script src="app-3.js?v=20"></script>
-<script src="app-4.js?v=20"></script>
-<script src="app-5.js?v=20"></script>
+<script src="app-1.js?v=21"></script>
+<script src="app-plus.js?v=21"></script>
+<script src="app-2.js?v=21"></script>
+<script src="app-3.js?v=21"></script>
+<script src="app-4.js?v=21"></script>
+<script src="app-5.js?v=21"></script>
+<script src="app-ux.js?v=21"></script>
+<script src="app-today.js?v=21"></script>
+<script src="app-sites.js?v=21"></script>
 </body>
 </html>

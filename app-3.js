@@ -326,9 +326,9 @@ document.getElementById("ppPrint").onclick = () => {
     <h2>Heirs &amp; contacts (${heirs.length})</h2>${heirs.length ? `<table><tr><th>Name</th><th>Relation</th><th>Share</th><th>Country · language</th><th>Contact</th><th>POA</th><th>Consent</th></tr>` +
       heirs.map(h => `<tr><td>${esc(h.name)}</td><td>${esc(h.relation || "")}</td><td>${esc(h.share || "")}</td><td>${[h.country, h.language].filter(Boolean).map(esc).join(" · ")}</td><td>${[h.phone, h.email].filter(Boolean).map(esc).join(" · ")}</td><td>${esc(h.poa || "none")}</td><td>${esc(h.consent || "unknown")}</td></tr>`).join("") + `</table>` : "<p class='m'>None recorded yet.</p>"}
     <h2>Visit notes</h2><div style="height:150px;border:1px dashed #aaa"></div>
-    <p class="foot">Djedovina — private working document. Personal data from public registers; handle under the company's data-protection rules.</p>
-    <script>setTimeout(function(){window.print()},300)<\/script></body></html>`);
+    <p class="foot">Djedovina — private working document. Personal data from public registers; handle under the company's data-protection rules.</p></body></html>`);
   w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 300);
 };
 
 window.reloadActivitySoon = () => setTimeout(loadActivity, 400);

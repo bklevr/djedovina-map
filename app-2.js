@@ -1,14 +1,17 @@
 /* ---------- notices ---------- */
 function daysLeft(d) {
   if (!d) return null;
-  return Math.ceil((new Date(d + "T23:59:59") - Date.now()) / 864e5);
+  return dueIn(d); // calendar days in Croatia, 0 = today (app-today.js)
 }
 function renderNotices(notices) {
+  // soonest deadline first; notices past their deadline drop to the end
+  const rank = n => { const d = daysLeft(n.expires_at); return d == null ? 1e6 : d < 0 ? 2e6 : d; };
+  notices = (notices || []).slice().sort((a, b) => rank(a) - rank(b));
   const nl = document.getElementById("nlist");
   document.getElementById("ncount").textContent = `(${notices.length} live)`;
   nl.innerHTML = notices.map(n => {
     const dl = daysLeft(n.expires_at);
-    const urgency = dl != null && dl <= 10 ? ` <span style="color:var(--crit);font-weight:700">${dl} days left</span>` : dl != null ? ` <span class="muted">${dl} days left</span>` : "";
+    const urgency = dl != null && dl < 0 ? ` <span class="muted">deadline passed</span>` : dl != null && dl <= 10 ? ` <span style="color:var(--crit);font-weight:700">${dl} days left</span>` : dl != null ? ` <span class="muted">${dl} days left</span>` : "";
     n.__urg = urgency;
     return n;
   }).map(n =>
@@ -26,6 +29,7 @@ function openParcelPopup(p, lngLat) {
   const g = `https://www.google.com/maps?q=${p.lat},${p.lon}`;
   const sv = `https://www.google.com/maps?layer=c&cbll=${p.lat},${p.lon}`;
   const hasProspect = p.prospect && p.prospect !== "null";
+  const bs = p.buildable_status;
   const svEmbed = appConfig.google_maps_key
     ? `<iframe style="width:100%;height:150px;border:0;border-radius:6px;margin-top:6px" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps/embed/v1/streetview?key=${encodeURIComponent(appConfig.google_maps_key)}&location=${p.lat},${p.lon}&fov=90"></iframe>` : "";
   new maplibregl.Popup({ maxWidth: "320px" }).setLngLat(lngLat).setHTML(
@@ -34,9 +38,11 @@ function openParcelPopup(p, lngLat) {
     `${p.score != null ? ` · score <b>${p.score}</b>` : ""}${p.frag > 1 ? ` · family of ${p.frag} split parcels` : ""}` +
     `${hasProspect ? "<br>Prospect: <b>" + esc(p.prospect) + "</b> (stage " + p.stage + ")" : "<br><span style='color:#A99F87'>Not researched yet</span>"}` +
     `<br>Owners recorded: ${p.owners_known ?? 0}${p.zoning ? " · zoning: " + esc(p.zoning) : ""}${p.read ? " · <span style='color:var(--good)'>extract read ✓</span>" : ""}` +
+    (bs && BUILD_LABEL[bs] ? `<br><b style="color:${BUILD_COLOR[bs]}">⌂ ${BUILD_LABEL[bs]}</b>` : "") +
     svEmbed +
     `<br><a href="${g}" target="_blank" rel="noopener">Google Maps</a> · <a href="${sv}" target="_blank" rel="noopener">Street View</a> · <a href="${esc(regUrl(p.nat_ref))}" target="_blank" rel="noopener" title="Opens this parcel's possession sheet in the state registry">Registry: this parcel</a>` +
     (!hasProspect ? `<br><button class="add" data-click="djAdd('Parcel ${esc(p.parcel_no)}, ${esc(p.ko || "")}', ${p.lat}, ${p.lon}, this)">+ Add to Djedovina</button>` : "") +
+    `<div class="popact">${p.__id != null ? `<button data-click="siteOnly(${+p.__id})" title="Join this parcel with its neighbours into one building site">◫ Start a site</button>` : ""}<button data-click="copyLink('at/${+p.lat},${+p.lon}')">Copy link</button></div>` +
     (p.__id != null ? `<div id="crmPop-${p.__id}"></div>` : "")
   ).addTo(map);
   if (p.__id != null && window.crmParcelPopup) crmParcelPopup(p.__id, "crmPop-" + p.__id);
@@ -70,18 +76,49 @@ function parcelChips(o) {
   if (!o.parcels || !o.parcels.length) return `<span class="muted">pin only — parcel loads automatically</span>`;
   return o.parcels.map(p => `<span class="chip">${esc(p.parcel_no)} · ${esc(p.ko || "")} · ${fmtN(p.area_m2)} m²</span>`).join("");
 }
+const STAGE_GROUPS = [
+  { k: "scout", label: "Scouting 1–4", color: "#7FB4C4", test: o => o.stage <= 4 },
+  { k: "family", label: "Family research 5", color: "#93A467", test: o => o.stage === 5 },
+  { k: "contact", label: "Contact 6–7", color: "#D9B25E", test: o => o.stage === 6 || o.stage === 7 },
+  { k: "title", label: "Title works 8", color: "#D6845A", test: o => o.stage === 8 },
+  { k: "deal", label: "Deal 9–13", color: "#8FBF7F", test: o => o.stage >= 9 && o.stage <= 13 },
+  { k: "exit", label: "Close and exit 14–15", color: "#E9E0C9", test: o => o.stage >= 14 }
+];
+let opsGroup = "", opsCheck = "", opsQ = "";
+function opsBar() {
+  const n = t => opsData.filter(t).length;
+  return `<div class="opsbar"><input id="opsQ" placeholder="Find a prospect, parcel or note…" value="${esc(opsQ)}" autocomplete="off">` +
+    `<button data-g="" class="${!opsGroup && !opsCheck ? "on" : ""}">All ${opsData.length}</button>` +
+    STAGE_GROUPS.filter(g => n(g.test)).map(g => `<button data-g="${g.k}" class="${opsGroup === g.k ? "on" : ""}">${g.label} · ${n(g.test)}</button>`).join("") +
+    (opsCheck ? `<button data-g="" class="on" title="Show all">${PROSPECT_CHECKS[opsCheck].text(n(PROSPECT_CHECKS[opsCheck].test))} ✕</button>` : "") + `</div>`;
+}
+document.getElementById("opsBody").addEventListener("click", e => {
+  const b = e.target.closest("[data-g]"); if (!b) return;
+  opsGroup = b.dataset.g; opsCheck = ""; renderOps();
+});
+document.getElementById("opsBody").addEventListener("input", e => {
+  if (e.target.id !== "opsQ") return;
+  opsQ = e.target.value; const at = e.target.selectionStart; renderOps();
+  const q = document.getElementById("opsQ"); q.focus(); q.setSelectionRange(at, at);
+});
+function opsRows() {
+  const g = STAGE_GROUPS.find(x => x.k === opsGroup), c = PROSPECT_CHECKS[opsCheck], q = opsQ.trim().toLowerCase();
+  return opsData.filter(o => (!g || g.test(o)) && (!c || c.test(o)) && (!q || [o.name, o.address, o.last_note, ...(o.parcels || []).flatMap(p => [p.parcel_no, p.ko])].join(" ").toLowerCase().includes(q)));
+}
 function renderOps() {
   const el = document.getElementById("opsBody");
   if (!opsData.length) { el.innerHTML = `<div class="empty">No prospects yet — add them from the map with search or by clicking a parcel.</div>`; return; }
-  el.innerHTML = `<div class="tblwrap"><table><thead><tr>
+  const rows = opsRows();
+  if (!rows.length) { el.innerHTML = opsBar() + `<div class="empty">Nothing matches.</div>`; return; }
+  el.innerHTML = opsBar() + `<div class="tblwrap"><table><thead><tr>
     <th>Prospect</th><th>Stage</th><th>Parcels</th><th class="num">Owners on title</th>
     <th>Tasks</th><th class="num">Spent / budget €</th><th>Last note</th><th></th>
-  </tr></thead><tbody>` + opsData.map(o => `<tr>
+  </tr></thead><tbody>` + rows.map(o => `<tr>
     <td><b class="loc" style="cursor:pointer;text-decoration:underline dotted" title="Open the file: heirs, letters, documents" data-click="openProspect(${o.id})">${esc(o.name)}</b>${o.address && o.address !== o.name ? `<br><span class="muted">${esc(o.address)}</span>` : ""}<br><span class="muted">${o.heirs ?? 0} heir(s) · ${o.docs ?? 0} document(s)</span></td>
     <td>${stageSelect(o)}</td>
     <td>${parcelChips(o)}</td>
     <td class="num">${o.owners_count ?? "—"}</td>
-    <td>${o.open_tasks ? `${o.open_tasks} open${o.next_due ? " · next " + esc(o.next_due) : ""}` : `<span class="muted">none</span>`}</td>
+    <td>${o.open_tasks ? `${o.open_tasks} open${o.next_due ? ` · <span class="due${dueIn(o.next_due) < 0 ? " bad" : ""}" title="${esc(o.next_due)}">${dayWord(dueIn(o.next_due))}</span>` : ""}` : `<span class="muted">none</span>`}</td>
     <td class="num">${fmtN(o.spent)} / ${fmtN(o.budget)}</td>
     <td class="muted" style="max-width:260px">${esc(o.last_note || "")}</td>
     <td>${o.lat ? `<span class="loc" data-click="djLocate(${o.lat}, ${o.lon})" title="Show on the map">📍</span>` : ""}</td>

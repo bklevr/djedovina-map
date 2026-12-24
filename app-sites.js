@@ -1,4 +1,4 @@
-/* Djedovina · Karta v21 — Sites: join neighbouring parcels into one building site and test the numbers.
+/* Djedovina · Karta — Sites: join neighbouring parcels into one building site and test the numbers.
    Pick parcels on the map; the tray shows whether they touch, how much is buildable, and what the
    land can be worth. Drafts stay on this device until saved to Operations. */
 let siteOn = false, site = [], siteName = "";

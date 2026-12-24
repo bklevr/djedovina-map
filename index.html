@@ -251,7 +251,7 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
     <button class="go" id="mlGo" type="submit" style="width:100%">Email me a sign-in link</button>
   </form>
   <form id="otpForm" hidden>
-    <p class="muted" style="margin:12px 0 0;font-size:13px">Link sent to <b id="otpTo"></b>. Open it on this device, or type the 6-digit code from the email:</p>
+    <p class="muted" style="margin:12px 0 0;font-size:13px">Link sent to <b id="otpTo"></b>. Open the link on this device. If the email also shows a 6-digit code, you can type it here instead:</p>
     <input id="otpCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="123456">
     <button class="go" id="otpGo" type="submit" style="width:100%">Sign in</button>
     <button type="button" id="otpBack" class="linkish">Use a different email</button>
@@ -391,7 +391,7 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
 
   <div class="oview" id="researchView">
     <h2>Research — the extract-reading queue</h2>
-    <p class="sub">Unread parcels, workable sizes first (skip the mountain commons at the bottom). Open the land registry portal, read sheet B, type what you see — owners one per line as <b>Name | share | flags</b> (flags: no-oib, deceased, abroad), e.g. <i>Ivan K. | 1/12 | deceased</i>. Saving records the folio, links it to the parcel, and feeds the map's colors, filters and scoring.</p>
+    <p class="sub">Unread parcels, workable sizes first (skip the mountain commons at the bottom). Open the land registry portal, read sheet B, type what you see — owners one per line as <b>Name | share | flags</b> (flags: no-oib, deceased, abroad), e.g. <i>Ivan K. | 1/12 | deceased</i>. Enter the land-registry folio (zk. uložak) number, not the possession-sheet number. Saving records the folio, links it to the parcel, and feeds the map's colors, filters and scoring.</p>
     <div class="bar" style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
       <label class="muted">Cadastral municipality <select id="rKo" style="background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:6px 8px"><option value="">All</option></select></label>
       <button id="rReload">Reload queue</button>
@@ -401,8 +401,8 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
 
   <div class="oview" id="peopleView">
     <h2>People — everyone the registries name <span class="muted" id="peopleN"></span></h2>
-    <p class="sub">Every enrolled holder gathered from the cadastre and your extracts, one row per real person, biggest holdings first. "Area held" is their share of every folio they sit on, summed. Search by name, address, or <b>parcel number</b> (e.g. 1924/4 — pick the municipality too, since numbers repeat across k.o.). Click a name to open their folios and parcels; ⚑ flags a parcel straight into the pipeline.</p>
-    <div class="subtabs" id="pplTabs"><button data-m="people" class="on">People</button><button data-m="families">Families</button><button data-m="hot">Hot folios</button><button data-m="review">Match review</button></div>
+    <p class="sub">Every enrolled holder gathered from the cadastre and your extracts, one row per real person, biggest holdings first. "Area held" is their share of every sheet and folio they sit on, summed. Search by name, address, or <b>parcel number</b> (e.g. 1924/4 — pick the municipality too, since numbers repeat across k.o.). Click a name to open their sheets and parcels; ⚑ flags a parcel straight into the pipeline.</p>
+    <div class="subtabs" id="pplTabs"><button data-m="people" class="on">People</button><button data-m="families">Families</button><button data-m="hot">Best sheets</button><button data-m="review">Match review</button></div>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px" id="peopleBar">
       <span class="acwrap"><input id="pq" placeholder="Name, address, or parcel no. (e.g. 1924/4)…" style="min-width:300px" autocomplete="off"><div class="ac" id="pqAc"></div></span>
       <select id="pko"><option value="">All municipalities</option></select>
@@ -415,13 +415,13 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
 
   <div class="oview" id="activityView">
     <h2>Activity — what changed in the registries <span class="muted" id="actN"></span></h2>
-    <p class="sub">After the first pass, every parcel is re-read about every two weeks. When a possession sheet's holders change — a probate concluded, a share sold, a name corrected — it appears here as an event with the exact before and after. Watch a folio, parcel or person (👁) and its changes also ring the bell.</p>
-    <div class="subtabs" id="actTabs"><button data-m="timeline" class="on">Timeline</button><button data-m="lookup">Look up a folio</button><button data-m="watch">Watchlist</button><button data-m="conflicts">Cadastre vs. land registry</button></div>
+    <p class="sub">After the first pass, every parcel is re-read about every two weeks. When a possession sheet's holders change — a probate concluded, a share sold, a name corrected — it appears here as an event with the exact before and after. Watch a sheet, folio, parcel or person (👁) and its changes also ring the bell.</p>
+    <div class="subtabs" id="actTabs"><button data-m="timeline" class="on">Timeline</button><button data-m="lookup">Look up a sheet or folio</button><button data-m="watch">Watchlist</button><button data-m="conflicts">Cadastre vs. land registry</button></div>
     <div id="actBar" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
       <select id="actKo"><option value="">All municipalities</option></select>
       <select id="actSince"><option value="7">last 7 days</option><option value="30" selected>last 30 days</option><option value="90">last 90 days</option><option value="">all time</option></select>
       <label class="muted" id="actWatchedWrap" style="display:flex;gap:5px;align-items:center;font-size:13px"><input type="checkbox" id="actWatched"> watched only</label>
-      <span class="acwrap" id="actQWrap"><input id="actQ" placeholder="Folio or parcel no. (e.g. 1408)…" style="min-width:260px" autocomplete="off"><div class="ac" id="actAc"></div></span>
+      <span class="acwrap" id="actQWrap"><input id="actQ" placeholder="Sheet, folio or parcel no. (e.g. 1408)…" style="min-width:260px" autocomplete="off"><div class="ac" id="actAc"></div></span>
       <button id="actGo">Search</button>
     </div>
     <div id="actBody"></div>
@@ -472,14 +472,14 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
         <h3 style="font-size:14px;margin-bottom:8px">Share ledger — who owns what <span class="muted" id="ppLedN"></span></h3>
         <div id="ppLedger"></div>
         <div class="ledgerform">
-          <input placeholder="Folio no." id="lhUnit" title="Land-registry folio (zk. uložak) number">
+          <input placeholder="Number (optional)" id="lhUnit" aria-label="Folio or sheet number" title="With source LR extract: the land-registry folio (zk. uložak). With source cadastre: the possession sheet (posjedovni list).">
           <input placeholder="Holder's name, exactly as the registry writes it" id="lhName">
           <input placeholder="Share (e.g. 3/48)" id="lhShare">
           <input placeholder="Address as written (may be historic)" id="lhAddr">
           <select id="lhSource"><option value="lr_extract">Source: LR extract</option><option value="cadastre">Source: cadastre</option><option value="court_notice">Source: court notice</option><option value="field">Source: field / family</option><option value="manual">Source: manual</option></select>
         </div>
         <button id="lhAdd" style="margin-top:8px">+ Add holder</button><span id="lhMsg" class="muted" style="margin-left:8px;font-size:12px"></span>
-        <p class="muted" style="font-size:11.5px;margin-top:8px">One row per registered holder, spelled exactly as the folio spells them. The bar shows how much of the folio is known, contacted, and agreed — the buying trigger is agreed = 100%. Rows are matched to real people automatically when the name is unambiguous; otherwise link a suggestion below the row.</p>
+        <p class="muted" style="font-size:11.5px;margin-top:8px">One row per registered holder, spelled exactly as the register spells them. The bar shows how much of the land is known, contacted, and agreed — the buying trigger is agreed = 100%. Rows are matched to real people automatically when the name is unambiguous; otherwise link a suggestion below the row.</p>
       </div>
       <div>
         <div class="card" style="background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px">
@@ -555,14 +555,14 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
 </div>
 </div>
 
-<script src="app-1.js?v=21"></script>
-<script src="app-plus.js?v=21"></script>
-<script src="app-2.js?v=21"></script>
-<script src="app-3.js?v=21"></script>
-<script src="app-4.js?v=21"></script>
-<script src="app-5.js?v=21"></script>
-<script src="app-ux.js?v=21"></script>
-<script src="app-today.js?v=21"></script>
-<script src="app-sites.js?v=21"></script>
+<script src="app-1.js?v=22"></script>
+<script src="app-plus.js?v=22"></script>
+<script src="app-2.js?v=22"></script>
+<script src="app-3.js?v=22"></script>
+<script src="app-4.js?v=22"></script>
+<script src="app-5.js?v=22"></script>
+<script src="app-ux.js?v=22"></script>
+<script src="app-today.js?v=22"></script>
+<script src="app-sites.js?v=22"></script>
 </body>
 </html>

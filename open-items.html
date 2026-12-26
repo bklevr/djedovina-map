@@ -23,23 +23,27 @@ h2{font-size:16px;margin:26px 0 8px}
 @media(max-width:640px){table,tbody,tr,td{display:block}tr:first-child{display:none}td{border:0;padding:4px 12px}tr{border-bottom:1px solid var(--line);padding:8px 0}}
 h2{font-size:16px;margin:26px 0 8px}
 @media(max-width:640px){table,tbody,tr,td{display:block}tr:first-child{display:none}td{border:0;padding:4px 12px}tr{border-bottom:1px solid var(--line);padding:8px 0}}
+h2{font-size:16px;margin:26px 0 8px}
+@media(max-width:640px){table,tbody,tr,td{display:block}tr:first-child{display:none}td{border:0;padding:4px 12px}tr{border-bottom:1px solid var(--line);padding:8px 0}}
+h2{font-size:16px;margin:26px 0 8px}
+@media(max-width:640px){table,tbody,tr,td{display:block}tr:first-child{display:none}td{border:0;padding:4px 12px}tr{border-bottom:1px solid var(--line);padding:8px 0}}
 .foot{color:var(--ink2);font-size:13px;margin-top:18px}
 </style>
 </head>
 <body>
 <main>
 <h1>Open Items — Djedovina map</h1>
-<p class="sub">Updated 25 Dec 2026 (v22). What needs David comes first.</p>
+<p class="sub">Updated 26 Dec 2026 (v23). What needs David comes first.</p>
 <h2>Needs David</h2>
 <table>
 <tr><th>#</th><th>Item</th><th>Status</th><th>What to do</th></tr>
-<tr id="item-3"><td>3</td><td>Sign in to the app for the first time</td><td class="o">Ready: both users exist, sign-ups are off, a sign-in email was sent to David on 24 Dec 2026</td><td><a href="https://app.djedovina.com/">app.djedovina.com</a>: enter your email, open the link in the message, reply "signed in". If the link has expired, ask for a new one (at most 2 emails an hour)</td></tr>
-<tr id="item-4"><td>4</td><td>Email sender for the second person. The built-in sender is limited and may only reach the project owner</td><td class="o">Needs an account</td><td>Create a free account at <a href="https://resend.com/signup">resend.com</a>, make one API key, paste it once in <a href="https://supabase.com/dashboard/project/zoojmmcdnyciadzktqnx/auth/smtp">Supabase, SMTP settings</a>. Claude does the address records, the email text and the test</td></tr>
-<tr id="item-26"><td>26</td><td>Database plan. The free plan has <b>no backups</b>: the data exists in one copy. Room is no longer the problem: 540 MB came down to 427 of 500 MB, with nothing deleted</td><td class="o">Decision</td><td>(a) Paid plan with daily backups (recommended), or (b) stay on the free plan without backups</td></tr>
-<tr id="item-34"><td>34</td><td>Owner refresh is standing still: the state register has refused every run since 24 Dec 2026, 23:48 UTC (it accepted about 1 in 25 before). Existing data is intact, but owner changes are not picked up</td><td class="o">Decision</td><td>(a) Leave it trying gently and ask the State Geodetic Administration for proper access (recommended), or (b) put the earlier version back; it lets parcels drop out again and may not help</td></tr>
+<tr id="item-3"><td>3</td><td>Sign in to the app for the first time</td><td class="o">Ready. The attempt of 26 Dec 2026 used an address that is not approved; the approved one has not been tried yet</td><td><a href="https://app.djedovina.com/">app.djedovina.com</a>: use your approved address, open the link in the message, reply "signed in". At most 2 emails an hour</td></tr>
+<tr id="item-4"><td>4</td><td>How the second person signs in. The built-in sender only reaches the project team, so it refuses that address</td><td class="o">Decision</td><td>(a) <a href="https://resend.com/signup">Resend</a>, free: make one API key and paste it once in <a href="https://supabase.com/dashboard/project/zoojmmcdnyciadzktqnx/auth/smtp">Supabase, SMTP settings</a> (recommended), (b) Google sign-in for the approved addresses only, or (c) not now</td></tr>
+<tr id="item-26"><td>26</td><td>Backups. The free plan has <b>none</b>: the data exists in one copy. Room is not a problem: 293 of 500 MB</td><td class="o">Decision</td><td>(a) Paid plan with daily backups (recommended), or (b) stay on the free plan without backups</td></tr>
+<tr id="item-34"><td>34</td><td>Owner refresh works but is very slow: the state register accepted 2 runs of 55 parcels between 25 and 26 Dec 2026 and refused the rest. 7,011 parcels wait</td><td class="o">Decision</td><td>(a) Leave it trying gently and ask the State Geodetic Administration for proper access (recommended; Claude drafts the request), or (b) accept the slow pace</td></tr>
 <tr id="item-31"><td>31</td><td>Privacy notice for the enquiry form on the public page</td><td class="o">Decision</td><td>Say who answers privacy requests and how long enquiries are kept; Claude writes it in the nine languages</td></tr>
 <tr id="item-15"><td>15</td><td>House agreement: send the requested changes to the broker before signing (details in Drive)</td><td class="o">Open, was due 21 Sep 2026</td><td>Say what the broker answered</td></tr>
-<tr id="item-16"><td>16</td><td>House agreement: get a fresh land-registry extract. The number in the draft differs from the number in our data; ours is the cadastre sheet, so this may be normal, but it must be checked</td><td class="o">Open</td><td>Order the extract; save it in Research</td></tr>
+<tr id="item-16"><td>16</td><td>House agreement: an official extract. The unofficial one was read on 26 Dec 2026 and saved in the app and in Drive: the number in the draft is right, one owner, no encumbrances, one old seal that covers the whole area</td><td class="o">Before signing</td><td>Ask the attorney or notary for the official extract on the day of signing, and to confirm the seal</td></tr>
 <tr id="item-18"><td>18</td><td>AI-written answer sentence in Ask (optional; Ask works without it)</td><td class="o">Decision</td><td>Yes or no</td></tr>
 </table>
 <h2>Claude</h2>
@@ -57,6 +61,9 @@ h2{font-size:16px;margin:26px 0 8px}
 <h2>Done</h2>
 <table>
 <tr><th>#</th><th>Item</th><th>Date</th></tr>
+<tr id="item-40"><td>40</td><td>Sign-in screen names the refused address and the reason, and no longer says "not on the team list" when the server did not answer (v23)</td><td class="d">26 Dec 2026</td></tr>
+<tr id="item-39"><td>39</td><td>272,246 duplicate log lines and 78,259 old scheduler lines deleted. The harvest no longer makes copies, a clean-up runs every night, and the bell warns at 425 MB</td><td class="d">26 Dec 2026</td></tr>
+<tr id="item-38"><td>38</td><td>First land-registry extract saved in Research: cadastre and land registry agree on the owner</td><td class="d">26 Dec 2026</td></tr>
 <tr id="item-36"><td>36</td><td>Two registers kept apart: the app called cadastre sheets "folios". Saving a land-registry extract could have replaced the holders of an unrelated sheet. Fixed before any extract was saved</td><td class="d">24 Dec 2026</td></tr>
 <tr id="item-35"><td>35</td><td>Buildable status for all 12,252 parcels on Vis (was empty)</td><td class="d">24 Dec 2026</td></tr>
 <tr id="item-37"><td>37</td><td>Nightly job rewrote all 138,315 parcels even when nothing changed, which kept growing the database; it now writes real changes only</td><td class="d">25 Dec 2026</td></tr>

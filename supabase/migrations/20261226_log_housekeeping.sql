@@ -27,11 +27,11 @@ declare n_owner int; n_unit int; n_jobs int; v_mb int;
 begin
   delete from audit_log a
    where a.table_name = 'owner_entry' and a.op = 'INSERT' and a.new_row->>'source' = 'cadastre'
-     and exists (select 1 from owner_entry o where o.id::text = a.row_id);
+     and exists (select 1 from owner_entry o where o.id = (a.new_row->>'id')::bigint);
   get diagnostics n_owner = row_count;
   delete from audit_log a
    where a.table_name = 'lr_unit' and a.op = 'INSERT' and a.new_row->>'unit_no' not like 'ZK %'
-     and exists (select 1 from lr_unit u where u.id::text = a.row_id);
+     and exists (select 1 from lr_unit u where u.id = (a.new_row->>'id')::bigint);
   get diagnostics n_unit = row_count;
   delete from cron.job_run_details where start_time < now() - interval '14 days';
   get diagnostics n_jobs = row_count;

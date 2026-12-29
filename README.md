@@ -13,6 +13,7 @@ Every commit to `main` is built and published by Cloudflare Workers Builds (`npm
 | `app-plus.js` | email sign-in, safe button handler, buildable overlay |
 | `app-2.js` to `app-5.js` | parcels and Operations, People and Activity, Research and search, Contacts |
 | `app-ux.js` | messages, shareable addresses, table sort and export, data use, expired sign-ins |
+| `app-signin.js` | register, log in, reset the password, the Team list in Settings |
 | `app-today.js` | Today: next steps, deadlines, changes, data health |
 | `app-sites.js` | Sites: join parcels, check them, work out the land price |
 | `app-listings.js`, `app-listings.css` | For sale & rent: advertised homes and land as photos, a table and map pins |

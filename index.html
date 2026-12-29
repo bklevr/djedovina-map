@@ -125,7 +125,21 @@ textarea{font:inherit}
 .maplibregl-popup-close-button{color:var(--ink2);font-size:18px}
 .maplibregl-popup-anchor-bottom .maplibregl-popup-tip{border-top-color:var(--panel)}
 /* v20: sign-in forms, tools menu, phone layout */
-#gate form{margin-top:12px}
+#gate form{margin-top:16px}
+#gate form[hidden]{display:none}
+#gate .gf{text-align:left}
+#gate .gf label{display:block;font-size:13px;color:var(--ink2)}
+#gate .gf input{margin:4px 0 12px;font-size:16px}
+#gate .gf .go{width:100%;min-height:44px}
+#gate .gf .linkish{min-height:36px}
+#gate .glinks{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 12px;margin-top:6px}
+#settingsSide.open,#alertsSide.open{position:absolute;right:0;top:0;bottom:0;z-index:13;overflow-y:auto}
+#gateSentMsg{margin:16px 0 8px}
+#gate .err.ok{color:var(--good)}
+.teamrow{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.teamrow div{min-width:0;overflow-wrap:anywhere}
+#settingsSide .acct input{display:block;width:100%;margin:6px 0;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:8px}
+
 #gate input{display:block}
 .linkish{border:none;background:none;color:var(--sea);padding:6px 0;font-size:13px;cursor:pointer}
 .tools{display:contents}
@@ -246,10 +260,46 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
 <body>
 <div id="gate"><div class="card">
   <div class="brand" style="font-size:26px">Djedovina <span>· Karta</span></div>
-  <p class="muted" style="margin-top:8px">Team only. Enter your approved email address and we send you a sign-in link.</p>
-  <form id="mlForm" autocomplete="on">
-    <input id="mlEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
-    <button class="go" id="mlGo" type="submit" style="width:100%">Email me a sign-in link</button>
+  <p class="muted" id="gateLead" style="margin-top:8px">Private map. Log in with your approved email address.</p>
+  <form id="pwForm" class="gf">
+    <label for="pwEmail">Email</label>
+    <input id="pwEmail" name="email" type="email" autocomplete="username" required>
+    <label for="pwPass">Password</label>
+    <input id="pwPass" name="password" type="password" autocomplete="current-password" required>
+    <button class="go" id="pwGo" type="submit">Log in</button>
+    <div class="glinks"><button type="button" class="linkish" data-gate="register">Create an account</button><button type="button" class="linkish" data-gate="forgot">Forgot your password?</button></div>
+    <button type="button" class="linkish" data-gate="link">Email me a sign-in link instead</button>
+  </form>
+  <form id="regForm" class="gf" hidden>
+    <label for="regEmail">Approved email address</label>
+    <input id="regEmail" name="email" type="email" autocomplete="username" required>
+    <label for="regPass">Choose a password (10 characters or more)</label>
+    <input id="regPass" name="new-password" type="password" autocomplete="new-password" minlength="10" required>
+    <label for="regPass2">Type it again</label>
+    <input id="regPass2" name="new-password-2" type="password" autocomplete="new-password" minlength="10" required>
+    <button class="go" id="regGo" type="submit">Create account</button>
+    <button type="button" class="linkish" data-gate="login">I already have an account</button>
+  </form>
+  <form id="forgotForm" class="gf" hidden>
+    <label for="forgotEmail">Email</label>
+    <input id="forgotEmail" name="email" type="email" autocomplete="username" required>
+    <button class="go" id="forgotGo" type="submit">Email me a reset link</button>
+    <button type="button" class="linkish" data-gate="login">Back to log in</button>
+  </form>
+  <form id="newPwForm" class="gf" hidden>
+    <label for="newPw">New password (10 characters or more)</label>
+    <input id="newPw" name="new-password" type="password" autocomplete="new-password" minlength="10" required>
+    <label for="newPw2">Type it again</label>
+    <input id="newPw2" name="new-password-2" type="password" autocomplete="new-password" minlength="10" required>
+    <button class="go" id="newPwGo" type="submit">Save password</button>
+    <button type="button" class="linkish" id="newPwSkip">Not now, open the map</button>
+  </form>
+  <div id="gateSent" hidden><p id="gateSentMsg"></p><button type="button" class="linkish" data-gate="login">Back to log in</button></div>
+  <form id="mlForm" class="gf" autocomplete="on" hidden>
+    <label for="mlEmail">Email</label>
+    <input id="mlEmail" type="email" autocomplete="email" required>
+    <button class="go" id="mlGo" type="submit">Email me a sign-in link</button>
+    <button type="button" class="linkish" data-gate="login">Use a password instead</button>
   </form>
   <form id="otpForm" hidden>
     <p class="muted" style="margin:12px 0 0;font-size:13px">Link sent to <b id="otpTo"></b>. Open the link on this device. If the email also shows a 6-digit code, you can type it here instead:</p>
@@ -371,6 +421,7 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
       <input id="cfgGKey" type="password" placeholder="AIza…" style="width:100%;margin-top:4px;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:7px 8px"></label>
     <button id="cfgSave" style="margin-top:10px">Save settings</button>
     <span id="cfgMsg" class="muted" style="margin-left:8px;font-size:12px"></span>
+    <div id="acctBox" class="acct"></div>
   </aside>
 
   <aside id="alertsSide">
@@ -566,7 +617,7 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
 <script src="app-4.js?v=23"></script>
 <script src="app-5.js?v=23"></script>
 <script src="app-ux.js?v=23"></script>
-<script src="app-signin.js?v=23"></script>
+<script src="app-signin.js?v=25"></script>
 <script src="app-today.js?v=23"></script>
 <script src="app-sites.js?v=23"></script>
 <script src="app-listings.js?v=24"></script>

@@ -15,6 +15,8 @@ Every commit to `main` is built and published by Cloudflare Workers Builds (`npm
 | `app-ux.js` | messages, shareable addresses, table sort and export, data use, expired sign-ins |
 | `app-today.js` | Today: next steps, deadlines, changes, data health |
 | `app-sites.js` | Sites: join parcels, check them, work out the land price |
+| `app-listings.js`, `app-listings.css` | For sale & rent: advertised homes and land as photos, a table and map pins |
+| `listings.json` | the adverts, a snapshot with its read date inside; replaced whole at each refresh |
 | `landing/` | the public page in nine languages |
 | `supabase/` | database migrations and the `crm` function (all applied and live, 24 Dec 2026) |
 

@@ -1,0 +1,48 @@
+/* For sale & rent: the listings view, and the listing markers on the map */
+#listingsView{padding:0}
+.lbar{position:sticky;top:0;z-index:3;background:var(--panel2);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lbar input,.lbar select{background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:8px 10px;min-width:0}
+.lbar input[type=search]{flex:1 1 200px}
+.lbar input[type=number]{width:112px}
+.lseg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.lseg button{border:none;border-radius:0;padding:8px 13px;font-weight:600}
+.lbody{padding:14px 16px 40px;max-width:1500px;margin:0 auto}
+.lhead{display:flex;gap:10px 16px;align-items:baseline;flex-wrap:wrap;margin-bottom:12px}
+.lhead h2{margin:0}
+.lhead select{background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:6px 8px;margin-left:auto}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(264px,1fr));gap:16px}
+.lcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.lpic{position:relative;aspect-ratio:4/3;background:var(--panel2);display:block;overflow:hidden;color:var(--ink2);text-decoration:none}
+.lpic img{width:100%;height:100%;object-fit:cover;display:block}
+.lpic span.nop{position:absolute;inset:0;display:grid;place-items:center;font-size:13px}
+.ltag{position:absolute;left:10px;top:10px;background:var(--bg);color:var(--ink);border-radius:5px;padding:3px 8px;font-size:12px;font-weight:600}
+.lsave{position:absolute;right:8px;top:8px;background:var(--bg);border:none;color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:17px;line-height:1;padding:0}
+.lsave.on{color:var(--terra)}
+.lin{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.lprice{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.lprice small{font-size:12.5px;font-weight:400;color:var(--ink2);margin-left:6px}
+.ldrop{color:var(--good);font-size:12.5px}
+.lfacts{font-size:14px}
+.lwhere,.lsrc{font-size:13px;color:var(--ink2)}
+.lsrc a,.ltbl a{color:var(--sea)}
+.lact{display:flex;gap:6px;margin-top:auto;padding-top:9px;flex-wrap:wrap}
+.lact button,.lact a{font-size:13px;padding:7px 11px;border-radius:6px;border:1px solid var(--line);color:var(--ink2);text-decoration:none}
+.lact a.open{background:var(--olive);border-color:var(--olive);color:var(--bg);font-weight:700}
+.lmoreb{display:none}
+.ltbl .lact{margin:0;padding:0;flex-wrap:nowrap}.ltbl .lact > *{white-space:nowrap}
+.lmore{display:block;margin:22px auto 0;padding:10px 22px}
+.ltbl td{vertical-align:middle}.ltbl td.num,.ltbl th.num{text-align:right;white-space:nowrap}
+.lnote{font-size:12.5px;color:var(--ink2);margin-top:24px;max-width:80ch}
+.lpop img{width:100%;height:130px;object-fit:cover;border-radius:6px;margin-bottom:6px;display:block}
+.lnear{border-top:1px solid var(--line);margin-top:8px;padding-top:6px;font-size:12.5px}
+.lnear a{display:block}
+@media (max-width:900px){
+  .lbar{position:static;padding:10px 12px}
+  .lbar input[type=search]{flex-basis:100%}
+  .lbar select{flex:1 1 44%}.lbar input[type=number]{flex:1 1 30%;width:auto}
+  .lbar input,.lbar select{font-size:16px}
+  .lmoreb{display:inline-block}
+  .lbar:not(.all) :is(#lMmin,#lRooms,.lx:not(.on)){display:none}
+  .lbody{padding:12px}
+  .lhead select{margin-left:0}
+}

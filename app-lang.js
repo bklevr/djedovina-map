@@ -628,6 +628,9 @@ Make it a prospect anyway|Ipak napravi predmet
 Open the prospect|Otvori predmet
 Pin placed by the advertiser: it can be off by a few houses.|Točku je postavio oglašivač: može odstupati za nekoliko kuća.
 The advert gives only the area, not the address.|Oglas navodi samo područje, ne adresu.
+Approximate: this is the building's address. The exact plot is not confirmed.|Približno: ovo je adresa zgrade. Točna čestica nije potvrđena.
+Approximate: the advertiser placed this pin without a street number. It can be several hundred metres off.|Približno: oglašivač je postavio točku bez kućnog broja. Može odstupati nekoliko stotina metara.
+Next here (# of #)|Sljedeći ovdje (# od #)
 Flat|Stan
 House|Kuća
 Terraced house|Kuća u nizu

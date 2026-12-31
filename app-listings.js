@@ -14,13 +14,21 @@ const lSq = n => n == null ? "" : Math.round(n).toLocaleString("en-GB") + " m²"
 const lFold = s => String(s || "").toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const lPer = x => x.price && x.m2 && x.deal === "sale" ? x.price / x.m2 : null;
 
+// "Put Ograde 16" is a street number; "Split 3" is a district, "27. rujna" a date, "21311" a postcode
+const lNumbered = a => !!a && !/^split 3$/i.test(a.trim()) && /\p{L}\s+\d{1,3}\s?[a-z]?(?=$|[\s,])/iu.test(a);
 async function loadListings() {
   if (lData) return lData;
   return lLoading ??= (async () => {
     const r = await fetch("listings.json");
     if (!r.ok) throw new Error("server " + r.status);
     const d = await r.json();
-    for (const x of d.items) x.s = lFold([x.type, x.town, x.area, x.addr, x.agency, x.id].join(" "));
+    for (const x of d.items) {
+      x.s = lFold([x.type, x.name, x.town, x.area, x.addr, x.agency, x.id].join(" "));
+      // Agencies often drop a pin hundreds of metres from the building. Only an advert that also gives
+      // a street number counts as exact; x.placed marks the advertiser's other pins, x.at a pin at a checked address.
+      if (x.exact && !lNumbered(x.addr)) { x.exact = false; x.placed = true; }
+      if ((x.ids || []).some(i => lSaved.has(i))) lSaved.add(x.id); // cards joined into this one
+    }
     return (lData = d);
   })().catch(e => { lLoading = null; throw e; });
 }
@@ -36,7 +44,7 @@ function lFiltered() {
 }
 const lById = id => lData.items.find(x => x.id === id);
 const lFacts = x => [x.type, lSq(x.m2), x.rooms ? x.rooms + (x.roomsPlus ? "+" : "") + (x.rooms === 1 ? " room" : " rooms") : "", x.baths ? x.baths + (x.baths === 1 ? " bath" : " baths") : ""].filter(Boolean).join(" · ");
-const lWhere = x => [x.addr, x.area, x.town].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
+const lWhere = x => [x.name, x.addr, x.area, x.town].filter((v, i, a) => v && a.indexOf(v) === i).join(", ");
 // one link per advert: the site's name first, then numbers when the same site has it more than once
 function lLinks(x) {
   const by = new Map(); for (const [n, u] of x.links) by.set(n, (by.get(n) || []).concat(u));
@@ -101,6 +109,7 @@ document.addEventListener("click", e => {
   else if (a === "more-filters") b.closest(".lbar").classList.toggle("all");
   else if (a === "save") { lSaved.has(id) ? lSaved.delete(id) : lSaved.add(id); lPut(L_SAVED, [...lSaved]); const on = lSaved.has(id); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.textContent = on ? "♥" : "♡"; }
   else if (a === "map") lShowOnMap(id);
+  else if (a === "next") lPopup(id);
   else if (a === "find") lShowOnMap(id).then(() => document.querySelector('.lpop [data-l="parcel"]')?.click());
   else if (a === "tomap") { setView("map"); lSetMap(true); }
   else if (a === "parcel") lParcel(id, b);
@@ -139,10 +148,16 @@ function lPopup(id) {
   const x = lById(id); if (!x) return;
   document.querySelectorAll(".maplibregl-popup").forEach(p => p.remove());
   new maplibregl.Popup({ maxWidth: "300px" }).setLngLat([x.lng, x.lat]).setHTML(`<div class="lpop">${x.img ? `<img src="${lUrl(x.img)}" alt="" referrerpolicy="no-referrer">` : ""}<div class="lprice">${lPrice(x)}</div>${lDrop(x)}<div>${esc(lFacts(x))}</div><div class="muted">${esc(lWhere(x))}</div><div>${lLinks(x)}</div>` +
-    `<div class="muted small">${x.exact ? "Pin placed by the advertiser: it can be off by a few houses." : "The advert gives only the area, not the address."}</div>` +
+    `<div class="muted small">${x.exact ? "Pin placed by the advertiser: it can be off by a few houses." : x.at ? "Approximate: this is the building's address. The exact plot is not confirmed." : x.placed ? "Approximate: the advertiser placed this pin without a street number. It can be several hundred metres off." : "The advert gives only the area, not the address."}</div>` +
+    lSame(x) +
     (x.exact ? `<div class="popact"><button data-l="parcel" data-id="${esc(id)}">Plot under this pin</button>${x.kind === "land" ? `<button data-l="site" data-id="${esc(id)}">Test as a site</button>` : ""}</div><div id="lPar"></div>` : "") + `</div>`).addTo(map);
 }
-async function lShowOnMap(id) { const x = lById(id); setView("map"); await lSetMap(true); map.flyTo({ center: [x.lng, x.lat], zoom: x.exact ? 17 : 14.8, offset: [0, Math.min(190, map.getContainer().clientHeight / 4)] }); lPopup(id); }
+// several adverts can share one point: step through them, because only the top marker can be pressed
+function lSame(x) {
+  const all = lFiltered().filter(y => y.lat === x.lat && y.lng === x.lng), i = all.indexOf(x);
+  return all.length < 2 || i < 0 ? "" : `<div class="popact"><button data-l="next" data-id="${esc(all[(i + 1) % all.length].id)}">Next here (${i + 1} of ${all.length})</button></div>`;
+}
+async function lShowOnMap(id) { const x = lById(id); setView("map"); await lSetMap(true); map.flyTo({ center: [x.lng, x.lat], zoom: x.exact ? 17 : x.at || x.placed ? 16 : 14.8, offset: [0, Math.min(190, map.getContainer().clientHeight / 4)] }); lPopup(id); }
 async function lParcel(id, btn) {
   const x = lById(id), out = document.getElementById("lPar"); btn.disabled = true; out.textContent = "Looking up the plot…";
   try {

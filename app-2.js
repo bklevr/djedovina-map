@@ -45,7 +45,7 @@ function openParcelPopup(p, lngLat) {
     `<b>Parcel ${esc(p.parcel_no)}</b> — ${esc(p.ko || "")}<br>` +
     `${p.area_m2 ? fmtN(p.area_m2) + " m²" : ""}` +
     `${p.score != null ? ` · score <b>${p.score}</b>` : ""}${p.frag > 1 ? ` · family of ${p.frag} split parcels` : ""}` +
-    `${hasProspect ? "<br>Prospect: <b>" + esc(p.prospect) + "</b> (stage " + p.stage + ")" : "<br><span style='color:#A99F87'>Not researched yet</span>"}` +
+    `${hasProspect ? "<br>Prospect: <b>" + esc(p.prospect) + "</b> (stage " + p.stage + ")" : "<br><span class='muted'>Not researched yet</span>"}` +
     `<br>Owners recorded: ${p.owners_known ?? 0}${p.zoning ? " · zoning: " + esc(p.zoning) : ""}${p.read ? " · <span style='color:var(--good)'>extract read ✓</span>" : ""}` +
     (bs && BUILD_LABEL[bs] ? `<br><b style="color:${BUILD_COLOR[bs]}">⌂ ${BUILD_LABEL[bs]}</b>` : "") +
     svEmbed +

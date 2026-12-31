@@ -16,6 +16,7 @@ Every commit to `main` is built and published by Cloudflare Workers Builds (`npm
 | `app-signin.js` | register, log in, reset the password, the Team list in Settings |
 | `app-today.js` | Today: next steps, deadlines, changes, data health |
 | `app-sites.js` | Sites: join parcels, check them, work out the land price |
+| `theme.css`, `app-shell.js` | the look: light and dark colours, icons, the menu, the phone bottom bar; both load last |
 | `app-listings.js`, `app-listings.css` | For sale & rent: advertised homes and land as photos, a table and map pins |
 | `listings.json` | the adverts, a snapshot with its read date inside; replaced whole at each refresh |
 | `landing/` | the public page in nine languages |

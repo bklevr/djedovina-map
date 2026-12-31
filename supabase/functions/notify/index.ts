@@ -16,7 +16,7 @@ async function sendDue() {
   const done: unknown[] = [], gone: number[] = [], good: number[] = [], bad: number[] = [];
   const one = async (n: any) => {
     const res = await Promise.all((n.devices ?? []).map(async (d: any) => {
-      let s = 0; try { s = await push(d, { title: n.title, body: n.body, url: n.url, tag: n.tag, lang: n.lang, r: n.receipt }, keys, HOME); } catch (_) { /* counted below */ }
+      let s = 0; try { s = await push(d, { title: n.title, body: n.body, url: n.url, tag: n.tag, lang: n.lang, r: n.receipt, urgent: true }, keys, HOME); } catch (_) { /* counted below */ }
       if (s >= 200 && s < 300) { good.push(d.id); return true; }
       (s === 404 || s === 410 ? gone : bad).push(d.id); return false;
     }));

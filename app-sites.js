@@ -1,6 +1,7 @@
 /* Djedovina · Karta — Sites: join neighbouring parcels into one building site and test the numbers.
    Pick parcels on the map; the tray shows whether they touch, how much is buildable, and what the
-   land can be worth. Drafts stay on this device until saved to Operations. */
+   land can be worth. Drafts are shared with the team, with a copy on this device; without an account
+   (team key only) or a connection they stay on this device until the next sign-in. */
 let siteOn = false, site = [], siteName = "";
 const SITE_LS = "dj-sites", siteBtn = document.getElementById("siteBtn");
 const siteStore = () => { try { return JSON.parse(localStorage.getItem(SITE_LS) || "{}"); } catch (e) { return {}; } };
@@ -122,11 +123,44 @@ function siteTray() {
   document.getElementById("siteSave").onclick = siteSave;
 }
 const siteLabel = () => jsSafe(siteName).trim() || `Site ${site[0].ko} ${site.map(p => p.no).slice(0, 3).join(", ")}${site.length > 3 ? "…" : ""}`;
-function siteDraft() {
-  const all = siteStore(); siteName = siteLabel();
-  all[siteName] = { at: new Date().toISOString(), parcels: site, inputs: siteVals() };
-  toast(sitePut(all) ? `Draft "${siteName}" saved on this device ✓` : "Could not save the draft on this device");
-  siteTray();
+async function siteDraft() {
+  const all = siteStore(), name = siteName = siteLabel(), was = all[name];
+  all[name] = { at: new Date().toISOString(), parcels: site.slice(), inputs: siteVals(), rev: was?.rev };
+  const kept = sitePut(all); siteTray();
+  if (!siteShared()) return toast(kept ? `Draft "${name}" saved on this device ✓` : "Could not save the draft on this device");
+  try { toast(await sitePush(name, all[name]) ? `Draft "${name}" saved for the team ✓` : "Not saved: your colleague's version was kept"); }
+  catch (e) { toast(kept ? `No connection to the team list. "${name}" is saved on this device and will be shared later.` : "Could not save the draft: " + e.message, "bad"); }
+}
+/* ---------- the team's list ----------
+   rev = the time stamp of the shared copy this device last saw; none = never shared yet. */
+const siteShared = () => !!(SUPA && AUTH_TOKEN);
+const siteMail = () => { try { return (localStorage.getItem(MAIL_LS) || "").toLowerCase(); } catch (e) { return ""; } };
+function siteKeep(r) { const all = siteStore(), p = Array.isArray(r.body?.parcels) ? r.body.parcels.map(x => ({ ...x, id: +x.id, m2: +x.m2 || 0 })).filter(x => x.id && x.g?.coordinates) : []; all[r.name] = { at: r.updated_at, by: r.saved_by, rev: r.updated_at, parcels: p, inputs: r.body?.inputs || {} }; sitePut(all); }
+async function sitePush(name, d) {
+  const T = () => SUPA.from("site_draft"), body = { parcels: d.parcels, inputs: d.inputs }, cols = "name,body,saved_by,updated_at";
+  const run = async q => { const { data, error } = await q; if (error) throw Object.assign(new Error(error.message), { code: error.code }); return data; };
+  if (d.rev) { const r = await run(T().update({ body }).eq("name", name).eq("updated_at", d.rev).select(cols)); if (r.length) { siteKeep(r[0]); return true; } }
+  try { siteKeep((await run(T().insert({ name, body }).select(cols)))[0]); return true; } catch (e) { if (e.code !== "23505") throw e; }
+  const now = (await run(T().select(cols).eq("name", name)))[0]; if (!now) throw new Error("the draft was deleted meanwhile");
+  if (now.saved_by !== siteMail() && !confirm(`${now.saved_by} saved another version of "${name}" meanwhile. Replace it with yours?`)) { siteKeep(now); return false; }
+  const r = await run(T().update({ body }).eq("name", name).select(cols)); if (!r.length) throw new Error("the draft was deleted meanwhile");
+  siteKeep(r[0]); return true;
+}
+let siteSyncing = false;
+async function siteSync() {
+  if (!siteShared() || siteSyncing) return;
+  siteSyncing = true;
+  try {
+    const { data, error } = await SUPA.from("site_draft").select("name,body,saved_by,updated_at").limit(500); if (error) throw error;
+    const names = new Set(data.map(r => r.name)), all = siteStore();
+    for (const [n, d] of Object.entries(all)) if (d.rev && !names.has(n)) delete all[n]; // a colleague deleted it
+    sitePut(all);
+    for (const r of data) if (!all[r.name] || all[r.name].rev) siteKeep(r);
+    for (const [n, d] of Object.entries(siteStore())) if (!d.rev && d.parcels?.length) { // made here before drafts were shared, or offline
+      if (names.has(n)) { const o = siteStore(), k = `${n} (${d.at.slice(0, 10)})`; o[k] = d; delete o[n]; sitePut(o); siteKeep(data.find(r => r.name === n)); await sitePush(k, d); } else await sitePush(n, d);
+    }
+    siteDrawList();
+  } catch (e) { /* the copies on this device stay in view */ } finally { siteSyncing = false; }
 }
 async function siteSave() {
   const btn = document.getElementById("siteSave"), label = siteLabel();
@@ -134,7 +168,7 @@ async function siteSave() {
   try {
     const r = await fetch(`${ENDPOINT}?what=add_area`, { method: "POST", headers: authHeaders(Object.assign({ "content-type": "application/json" }, KEY ? { "x-team-key": KEY } : {})), body: JSON.stringify({ label, parcel_ids: site.map(p => p.id) }) });
     const d = await r.json(); if (!r.ok || d.error) throw new Error(d.error || "server " + r.status);
-    siteName = label; siteDraft();
+    siteName = label; await siteDraft();
     toast(`"${label}" is in Operations with ${plural(d.parcels_linked ?? site.length, "parcel")} ✓`);
     siteMode(false); await loadData();
   } catch (e) { btn.disabled = false; btn.textContent = "Add to Operations"; toast("Could not save the site: " + e.message, "bad"); }
@@ -167,12 +201,18 @@ window.siteLoad = function (name) {
   map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 80, maxZoom: 18 });
   drawSite(); siteTray();
 };
-window.siteForget = function (name) { if (!confirm(`Delete the draft "${name}" from this device?`)) return; const all = siteStore(); delete all[name]; sitePut(all); renderSites(); };
-function renderSites() {
+window.siteForget = async function (name) {
+  const all = siteStore(), team = siteShared() && all[name]?.rev;
+  if (!confirm(team ? `Delete the draft "${name}" for the whole team?` : `Delete the draft "${name}" from this device?`)) return;
+  if (team) { const { error } = await SUPA.from("site_draft").delete().eq("name", name); if (error) return toast("Could not delete the draft: " + error.message, "bad"); }
+  delete all[name]; sitePut(all); siteDrawList();
+};
+function renderSites() { siteDrawList(); siteSync(); }
+function siteDrawList() {
   const all = Object.entries(siteStore()).sort((a, b) => b[1].at.localeCompare(a[1].at)), el = document.getElementById("sitesBody");
-  el.innerHTML = all.length ? `<div class="tblwrap"><table><thead><tr><th>Site</th><th>Area</th><th>Parcels</th><th>Most to pay for land</th><th>Net profit at asking price</th><th>Saved</th><th></th></tr></thead><tbody>` + all.map(([n, d]) => {
+  el.innerHTML = all.length ? `<div class="tblwrap"><table><thead><tr><th>Site</th><th>Area</th><th>Parcels</th><th>Most to pay for land</th><th>Net profit at asking price</th><th>Saved by</th><th></th></tr></thead><tbody>` + all.map(([n, d]) => {
     const a = d.parcels.reduce((x, p) => x + p.m2, 0), r = siteSums(a, d.inputs), ready = +d.inputs.price && +d.inputs.build;
-    return `<tr><td><b class="loc" data-click="siteLoad('${jsSafe(n)}')">${esc(n)}</b></td><td class="num">${fmtN(a)} m²</td><td class="num">${d.parcels.length}</td><td class="num">${ready ? (r.maxLand > 0 ? eur(r.maxLand) : "none") : "—"}</td><td class="num">${ready && +d.inputs.land ? eur(r.profit) : "—"}</td><td class="muted">${esc(d.at.slice(0, 10))}</td><td><button class="mini" data-click="siteForget('${jsSafe(n)}')">Delete</button></td></tr>`;
+    return `<tr><td><b class="loc" data-click="siteLoad('${jsSafe(n)}')">${esc(n)}</b></td><td class="num">${fmtN(a)} m²</td><td class="num">${d.parcels.length}</td><td class="num">${ready ? (r.maxLand > 0 ? eur(r.maxLand) : "none") : "—"}</td><td class="num">${ready && +d.inputs.land ? eur(r.profit) : "—"}</td><td class="muted">${d.by ? `<span data-asis>${esc(d.by.split("@")[0])}</span> · ` : ""}${esc(d.at.slice(0, 10))}</td><td><button class="mini" data-click="siteForget('${jsSafe(n)}')">Delete</button></td></tr>`;
   }).join("") + `</tbody></table></div>` : `<div class="empty">No sites yet. Press <b>New site</b>, then tap neighbouring parcels on the map.</div>`;
 }
 document.getElementById("siteNew").onclick = () => { setView("map"); siteMode(true); };

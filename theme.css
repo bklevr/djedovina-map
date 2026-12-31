@@ -158,3 +158,6 @@ body:not([data-view=map]) #siteTray{display:none!important}
 }
 @media (max-width:360px){.vtabs button{font-size:14px}}
 ::file-selector-button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 12px;margin-right:10px;cursor:pointer}
+
+/* notifications panel */
+#notifyBox h3{margin:18px 0 8px;font-size:14px}#notifyBox .nbtns{display:flex;gap:8px;flex-wrap:wrap}#notifyBox ol{margin:6px 0 0 20px;padding:0;line-height:1.7}#notifyBox select{width:auto;padding:6px 8px;min-height:36px}#notifyBox .swrow{min-height:44px}#nSay{margin:8px 0 0;font-size:13px}#nSay:empty{display:none}

@@ -10,7 +10,7 @@ const APP_CSP = [
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "connect-src 'self' https://zoojmmcdnyciadzktqnx.supabase.co https://tile.openstreetmap.org https://server.arcgisonline.com https://nominatim.openstreetmap.org https://photon.komoot.io https://demotiles.maplibre.org https://oss.uredjenazemlja.hr https://ispu.mgipu.hr",
-  "worker-src blob:", "child-src blob:", "frame-src https://www.google.com",
+  "worker-src 'self' blob:", "child-src blob:", "frame-src https://www.google.com",
   "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "upgrade-insecure-requests",
 ].join("; ");
 const LANDING_CSP = [

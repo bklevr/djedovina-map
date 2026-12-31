@@ -670,6 +670,25 @@ Quiet from|Tiho od
 to|do
 Morning summary at|Jutarnji sažetak u
 What is new|Što je novo
+Show changes in this list|Prikaži promjene na ovom popisu
+Other devices|Drugi uređaji
+Turn off|Isključi
+Log in with your own email address to get notifications on this device.|Za obavijesti na ovom uređaju prijavite se svojom adresom e-pošte.
+Notifications could not be loaded. Close this panel and open it again.|Obavijesti se nisu učitale. Zatvorite ovu ploču i otvorite je ponovno.
+To get notifications on this iPhone or iPad:|Za obavijesti na ovom iPhoneu ili iPadu:
+Tap Share|Dodirnite Dijeli
+Tap Add to Home Screen|Dodirnite Dodaj na početni zaslon
+Open Djedovina from the Home Screen|Otvorite Djedovinu s početnog zaslona
+Open the bell and turn them on|Otvorite zvono i uključite ih
+This browser cannot receive notifications. Use Chrome, Edge, Firefox or Safari.|Ovaj preglednik ne može primati obavijesti. Upotrijebite Chrome, Edge, Firefox ili Safari.
+This browser is blocking notifications from Djedovina. Allow them in the browser's settings for this site, then reload.|Preglednik blokira obavijesti Djedovine. Dopustite ih u postavkama preglednika za ovu stranicu pa je osvježite.
+The sender is starting for the first time. Try again in five minutes.|Slanje se prvi put pokreće. Pokušajte ponovno za pet minuta.
+Notifications are on for this device ✓|Obavijesti su uključene na ovom uređaju ✓
+Notifications are off for this device.|Obavijesti su isključene na ovom uređaju.
+Test sent. It should appear within a few seconds.|Probna obavijest je poslana. Trebala bi stići za nekoliko sekundi.
+Saved ✓|Spremljeno ✓
+That did not work:|Nije uspjelo:
+Not saved: your colleague's version was kept|Nije spremljeno: zadržana je verzija vašeg kolege
 # deal(s)|Poslova: #
 Farm|Imanje
 undecided|neodlučeno

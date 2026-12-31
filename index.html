@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://zoojmmcdnyciadzktqnx.supabase.co https://tile.openstreetmap.org https://server.arcgisonline.com https://nominatim.openstreetmap.org https://photon.komoot.io https://demotiles.maplibre.org https://oss.uredjenazemlja.hr https://ispu.mgipu.hr; worker-src blob:; child-src blob:; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://zoojmmcdnyciadzktqnx.supabase.co https://tile.openstreetmap.org https://server.arcgisonline.com https://nominatim.openstreetmap.org https://photon.komoot.io https://demotiles.maplibre.org https://oss.uredjenazemlja.hr https://ispu.mgipu.hr; worker-src 'self' blob:; child-src blob:; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <title>Djedovina — Karta</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🫒</text></svg>">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#141F26">
+<meta name="theme-color" content="#2F6B4F">
 <link href="vendor/maplibre-gl-4.7.1.css" rel="stylesheet" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V">
 <script src="vendor/maplibre-gl-4.7.1.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj"></script>
 <script src="vendor/supabase-js-2.112.3.js" integrity="sha384-qafw21c/iciq0VXsi9FzkfoQv5I/V0iqE4lSNcKXPnW9/UTJLnv5CcN4FHxVLnKg"></script>
@@ -256,7 +256,7 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="app-listings.css?v=28">
-<link rel="stylesheet" href="theme.css?v=28">
+<link rel="stylesheet" href="theme.css?v=29">
 </head>
 <body>
 <div id="gate"><div class="card">
@@ -446,7 +446,7 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
   <div class="oview" id="listingsView"></div>
   <div class="oview" id="sitesView">
     <div class="viewhead"><h2>Sites</h2><button id="siteNew" class="add">New site</button></div>
-    <p class="sub">Neighbouring parcels joined into one building plot. Drafts stay on this device; add a site to Operations to share it.</p>
+    <p class="sub">Neighbouring parcels joined into one building plot. Drafts are shared with your team; add a site to Operations to work on it.</p>
     <div id="sitesBody"></div>
   </div>
 
@@ -616,7 +616,7 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
 </div>
 </div>
 
-<script src="app-lang.js?v=28"></script>
+<script src="app-lang.js?v=29"></script>
 <script src="app-1.js?v=23"></script>
 <script src="app-plus.js?v=23"></script>
 <script src="app-2.js?v=26"></script>
@@ -626,7 +626,8 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
 <script src="app-ux.js?v=23"></script>
 <script src="app-signin.js?v=26"></script>
 <script src="app-today.js?v=23"></script>
-<script src="app-sites.js?v=23"></script>
+<script src="app-sites.js?v=29"></script>
+<script src="app-notify.js?v=29"></script>
 <script src="app-listings.js?v=28"></script>
 <script src="app-shell.js?v=28"></script>
 </body>

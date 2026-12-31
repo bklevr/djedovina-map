@@ -1,6 +1,6 @@
 # Djedovina · Karta
 
-Land research map for the Split area. App: https://app.djedovina.com/ · public page: https://djedovina.com/ · [Open Items](https://app.djedovina.com/open-items)
+Land research map for the Split area. App: https://app.djedovina.com/ · public page: https://djedovina.com/ · [Open Items](https://claude.ai/artifact/UU8q2ez2sgopfdDNPgv2e2) (private)
 
 Every commit to `main` is built and published by Cloudflare Workers Builds (`npm run build`, then `wrangler deploy`).
 

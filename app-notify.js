@@ -33,7 +33,7 @@ function nDraw() {
   const on = nHere(), blocked = nCan && Notification.permission === "denied";
   let top;
   if (!nCan) top = nPhone ? `<p>To get notifications on this iPhone or iPad:</p><ol><li>Tap Share</li><li>Tap Add to Home Screen</li><li>Open Djedovina from the Home Screen</li><li>Open the bell and turn them on</li></ol>` : `<p class="muted">This browser cannot receive notifications. Use Chrome, Edge, Firefox or Safari.</p>`;
-  else if (blocked) top = `<p>This browser is blocking notifications from Djedovina. Allow them in the browser's settings for this site, then reload.</p>`;
+  else if (blocked) top = `<p>${nBlocked()}</p>`;
   else top = on ? `<div class="nbtns"><button data-n="test" class="add">Send me a test</button><button data-n="off">Turn off for this device</button></div>` : `<button data-n="on" class="add">Turn on for this device</button>`;
   const opt = (v, set) => `<option value="${v}"${v === (set || "") ? " selected" : ""}>${v || "Off"}</option>`, hours = ["", ...Array.from({ length: 48 }, (_, i) => `${String(i >> 1).padStart(2, "0")}:${i % 2 ? "30" : "00"}`)];
   const pick = (k, set) => `<select data-n="${k}" aria-label="${{ digest_at: "Morning summary at" }[k]}">${hours.map(h => opt(h, set)).join("")}</select>`;
@@ -59,6 +59,17 @@ async function nTurnOff() {
   nSub = null; await nLoad(); nSay("Notifications are off for this device.");
 }
 const nKeep = () => nRpc("notify_save", { p_off: nState.off, p_digest_at: nState.digest_at || null, p_lang: LANG });
+const nBlocked = () => tr(nPhone ? "Notifications are switched off for Djedovina. Open the iPhone Settings, Notifications, Djedovina, and allow them." :
+  /Android/.test(navigator.userAgent) ? "Notifications are switched off for Djedovina. Open the phone's Settings, Apps, Djedovina (or your browser), Notifications, and allow them." :
+  "This browser is blocking notifications from Djedovina. Allow them in the browser's settings for this site, then reload.");
+// a phone answers with the receipt number that was inside the message; only that counts as arrived
+async function nProof() {
+  for (let i = 0; i < 4; i++) {
+    await new Promise(r => setTimeout(r, 1500)); await nLoad();
+    if (nState?.test?.received) return nSay(tr("Arrived. The device confirmed it at") + " " + new Date(nState.test.received).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " ✓");
+  }
+  nSay("Sent, but the device has not confirmed it yet.");
+}
 nBox.addEventListener("click", async e => {
   const b = e.target.closest("button[data-n]"); if (!b || nBusy) return;
   nBusy = true; b.disabled = true;
@@ -66,7 +77,7 @@ nBox.addEventListener("click", async e => {
     if (b.dataset.n === "on") await nTurnOn();
     if (b.dataset.n === "off") await nTurnOff();
     if (b.dataset.n === "drop") { await nRpc("push_off", { p_endpoint: "", p_id: +b.dataset.id }); await nLoad(); }
-    if (b.dataset.n === "test") { const { data, error } = await SUPA.functions.invoke("notify", { body: {} }); if (error || !data?.sent) throw new Error("the test was not delivered"); nSay("Test sent. It should appear within a few seconds."); }
+    if (b.dataset.n === "test") { nSay("Lock your phone now. The test arrives in about 8 seconds."); const { data, error } = await SUPA.functions.invoke("notify", { body: {} }); if (error || !data?.sent) throw new Error("the test was not delivered"); await nProof(); }
   } catch (x) { nSay("That did not work: " + x.message); } finally { nBusy = false; b.disabled = false; }
 });
 nBox.addEventListener("change", async e => {
@@ -80,3 +91,36 @@ if (nCan) navigator.serviceWorker.addEventListener("message", e => { if (/^#\/[a
 const workMark = () => { if (SUPA && AUTH_TOKEN) nRpc("work_mark").catch(() => {}); };
 const apiBeforeMark = api;
 api = async function (qs, key) { const d = await apiBeforeMark(qs, key); if (/(^|&)what=(add_prospect|set_stage)(&|$)/.test(qs)) workMark(); return d; };
+async function nDisconnect() { // logging out also stops the messages to this device
+  const work = (async () => { const x = await (await nReg)?.pushManager.getSubscription(); if (x && AUTH_TOKEN) { await nRpc("push_off", { p_endpoint: x.endpoint }); await x.unsubscribe(); } })().catch(() => {});
+  await Promise.race([work, new Promise(r => setTimeout(r, 3000))]);
+}
+/* ---------- the card after log in: one thing at a time, and "Not now" holds until the next log in ---------- */
+let nInstall = null, nVisit = "";
+addEventListener("beforeinstallprompt", e => { nInstall = e; });
+const nCard = document.createElement("div"); nCard.id = "notifyCard"; nCard.hidden = true; nCard.setAttribute("role", "region"); nCard.setAttribute("aria-label", "Notifications"); document.body.append(nCard);
+const nStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function nCardDraw() {
+  const android = /Android/.test(navigator.userAgent), later = `<button data-c="later">Not now</button>`;
+  let h;
+  if (!nState?.key || nHere()) h = "";
+  else if (nPhone && !nStandalone()) h = `<b>Put Djedovina on your Home Screen</b><p>Then it can tell you about court notices and deadlines, also when the phone is locked.</p><ol><li>Tap Share</li><li>Tap Add to Home Screen</li><li>Open Djedovina from the Home Screen</li></ol><div class="nbtns">${later}</div>`;
+  else if (android && !nStandalone()) h = `<b>Install Djedovina first</b><p>Then it can tell you about court notices and deadlines, also when the phone is locked.</p>${nInstall ? "" : `<ol><li>Open the browser menu</li><li>Tap Install app or Add to Home screen</li><li>Open Djedovina from the Home Screen</li></ol>`}<div class="nbtns">${nInstall ? `<button data-c="install" class="add">Install</button>` : ""}${later}</div>`;
+  else if (!nCan) h = "";
+  else if (Notification.permission === "denied") h = `<b>Notifications are blocked</b><p>${nBlocked()}</p><div class="nbtns">${later}</div>`;
+  else h = `<b>Get told about court notices and deadlines</b><p>Also when the phone is locked. You choose what in the bell.</p><div class="nbtns"><button data-c="on" class="add">Allow notifications</button>${later}</div>`;
+  nCard.innerHTML = h; nCard.hidden = !h;
+}
+async function nCardStart() {
+  const { data } = await SUPA.auth.getSession(); nVisit = data?.session?.user?.last_sign_in_at || "";
+  let no = null; try { no = localStorage.getItem("dj-notify-later"); } catch (e) {}
+  if (no !== null && no === nVisit) return;
+  await nLoad(); nCardDraw();
+}
+nCard.addEventListener("click", async e => {
+  const b = e.target.closest("button[data-c]"); if (!b) return;
+  if (b.dataset.c === "later") { try { localStorage.setItem("dj-notify-later", nVisit); } catch (x) {} nCard.hidden = true; }
+  if (b.dataset.c === "install") { nInstall.prompt(); nInstall = null; nCard.hidden = true; }
+  if (b.dataset.c === "on") { b.disabled = true; try { await nTurnOn(); if (nHere()) toast(tr("Notifications are on for this device ✓")); } catch (x) { toast(tr("That did not work:") + " " + x.message, "bad"); } nCardDraw(); }
+});
+const nWait = setInterval(() => { if (SUPA && AUTH_TOKEN && booted) { clearInterval(nWait); nCardStart().catch(() => {}); } }, 700);

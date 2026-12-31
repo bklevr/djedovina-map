@@ -45,7 +45,7 @@ async function tryKey() {
 document.getElementById("lockBtn").onclick = () => {
   try { localStorage.removeItem(LS); } catch (e) {}
   if (!SUPA) { location.reload(); return; }
-  SUPA.auth.signOut().catch(() => {}).finally(() => location.reload());
+  nDisconnect().finally(() => SUPA.auth.signOut()).catch(() => {}).finally(() => location.reload());
 };
 document.getElementById("gGo").onclick = async () => {
   if (!SUPA) { keyErr.textContent = "Sign-in library did not load — use the team key or reload."; return; }

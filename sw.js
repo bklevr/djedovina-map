@@ -5,7 +5,8 @@ self.addEventListener("push", e => {
   let n = {}; try { n = e.data.json(); } catch (x) {}
   e.waitUntil(Promise.all([
     self.registration.showNotification(n.title || "Djedovina", { body: n.body || "", tag: n.tag, renotify: !!n.tag, icon: "/icon-192.png", badge: "/badge.png", lang: n.lang, data: { url: n.url || "/" } }),
-    self.navigator.setAppBadge && n.count ? self.navigator.setAppBadge(n.count).catch(() => {}) : null
+    self.navigator.setAppBadge && n.count ? self.navigator.setAppBadge(n.count).catch(() => {}) : null,
+    n.r ? fetch("https://zoojmmcdnyciadzktqnx.supabase.co/functions/v1/notify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ seen: n.r }) }).catch(() => {}) : null // tells the sender it arrived
   ]));
 });
 self.addEventListener("notificationclick", e => {

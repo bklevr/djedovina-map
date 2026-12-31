@@ -1,6 +1,7 @@
 // Djedovina · sends notifications to phones and computers.
 // Callers: the database timetable (secret header x-notify-cron, checked in the database, refused when none is stored)
-// and a signed-in, approved person asking for a test on their own devices. Anyone else gets 401 or 403.
+// a signed-in, approved person asking for a test on their own devices, and a phone confirming a message with the
+// receipt number that was inside it. Anyone else gets 401 or 403.
 import { createClient } from "npm:@supabase/supabase-js@2.112.3";
 import { newKeys, push } from "./webpush.js";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
@@ -15,7 +16,7 @@ async function sendDue() {
   const done: unknown[] = [], gone: number[] = [], good: number[] = [], bad: number[] = [];
   const one = async (n: any) => {
     const res = await Promise.all((n.devices ?? []).map(async (d: any) => {
-      let s = 0; try { s = await push(d, { title: n.title, body: n.body, url: n.url, tag: n.tag, lang: n.lang, urgent: n.kind === "court" || n.kind === "deadline" || n.kind === "test" }, keys, HOME); } catch (_) { /* counted below */ }
+      let s = 0; try { s = await push(d, { title: n.title, body: n.body, url: n.url, tag: n.tag, lang: n.lang, r: n.receipt }, keys, HOME); } catch (_) { /* counted below */ }
       if (s >= 200 && s < 300) { good.push(d.id); return true; }
       (s === 404 || s === 410 ? gone : bad).push(d.id); return false;
     }));
@@ -35,12 +36,16 @@ Deno.serve(async (req) => {
     const cron = req.headers.get("x-notify-cron");
     if (cron) return (await rpc("notify_is_cron", { p_secret: cron })) === true ? say(await sendDue()) : say({ error: "unauthorized" }, 401);
     const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-    if (!token) return say({ error: "unauthorized" }, 401);
+    if (!token) {
+      const seen = String((await req.json().catch(() => null))?.seen ?? "");
+      return /^[0-9a-f-]{36}$/.test(seen) && (await rpc("notify_seen", { p_receipt: seen })) === true ? say({ ok: true }) : say({ error: "unauthorized" }, 401);
+    }
     const { data, error } = await db.auth.getUser(token), email = data?.user?.email?.toLowerCase();
     if (error || !email) return say({ error: "unauthorized" }, 401);
     const { data: ok, error: e2 } = await db.from("app_user").select("email").ilike("email", email.replace(/[\\%_]/g, "\\$&")).limit(1);
     if (e2 || !ok?.length) return say({ error: "not approved" }, 403);
     await rpc("notify_test", { p_email: email });
+    await new Promise((r) => setTimeout(r, 8000));
     return say(await sendDue());
   } catch (e) { console.error(e); return say({ error: "the sender had a problem" }, 500); }
 });

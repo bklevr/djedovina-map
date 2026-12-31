@@ -683,7 +683,22 @@ This browser is blocking notifications from Djedovina. Allow them in the browser
 The sender is starting for the first time. Try again in five minutes.|Slanje se prvi put pokreće. Pokušajte ponovno za pet minuta.
 Notifications are on for this device ✓|Obavijesti su uključene na ovom uređaju ✓
 Notifications are off for this device.|Obavijesti su isključene na ovom uređaju.
-Test sent. It should appear within a few seconds.|Probna obavijest je poslana. Trebala bi stići za nekoliko sekundi.
+Lock your phone now. The test arrives in about 8 seconds.|Sada zaključajte telefon. Probna obavijest stiže za oko 8 sekundi.
+Arrived. The device confirmed it at|Stiglo je. Uređaj je to potvrdio u
+Sent, but the device has not confirmed it yet.|Poslano, ali uređaj to još nije potvrdio.
+Notifications are switched off for Djedovina. Open the iPhone Settings, Notifications, Djedovina, and allow them.|Obavijesti za Djedovinu su isključene. Otvorite Postavke iPhonea, Obavijesti, Djedovina i dopustite ih.
+Notifications are switched off for Djedovina. Open the phone's Settings, Apps, Djedovina (or your browser), Notifications, and allow them.|Obavijesti za Djedovinu su isključene. Otvorite Postavke telefona, Aplikacije, Djedovina (ili preglednik), Obavijesti i dopustite ih.
+Not now|Ne sada
+Put Djedovina on your Home Screen|Dodajte Djedovinu na početni zaslon
+Then it can tell you about court notices and deadlines, also when the phone is locked.|Tada vam može javiti sudske objave i rokove, i kad je telefon zaključan.
+Install Djedovina first|Najprije instalirajte Djedovinu
+Open the browser menu|Otvorite izbornik preglednika
+Tap Install app or Add to Home screen|Dodirnite Instaliraj aplikaciju ili Dodaj na početni zaslon
+Install|Instaliraj
+Notifications are blocked|Obavijesti su blokirane
+Get told about court notices and deadlines|Primajte vijesti o sudskim objavama i rokovima
+Also when the phone is locked. You choose what in the bell.|I kad je telefon zaključan. Što želite primati birate u zvonu.
+Allow notifications|Dopusti obavijesti
 Saved ✓|Spremljeno ✓
 That did not work:|Nije uspjelo:
 Not saved: your colleague's version was kept|Nije spremljeno: zadržana je verzija vašeg kolege

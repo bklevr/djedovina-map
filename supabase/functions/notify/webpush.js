@@ -34,7 +34,7 @@ export const pushHost = u => { try { const x = new URL(u); return x.protocol ===
 export async function push(sub, note, keys, contact) {
   if (!pushHost(sub.endpoint)) return 400;
   const r = await fetch(sub.endpoint, { method: "POST", signal: AbortSignal.timeout(8000), redirect: "error",
-    headers: { authorization: await vapid(sub.endpoint, keys, contact), "content-encoding": "aes128gcm", "content-type": "application/octet-stream", ttl: "86400", urgency: note.urgent ? "high" : "normal" },
+    headers: { authorization: await vapid(sub.endpoint, keys, contact), "content-encoding": "aes128gcm", "content-type": "application/octet-stream", ttl: "86400", urgency: "high" },
     body: await encrypt(sub, JSON.stringify(note)) });
   await r.body?.cancel(); return r.status;
 }

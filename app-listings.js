@@ -51,7 +51,7 @@ function lCard(x) {
     <span class="ltag">${x.deal === "rent" ? "To rent" : "For sale"}</span><button class="lsave${lSaved.has(x.id) ? " on" : ""}" data-l="save" data-id="${esc(x.id)}" aria-pressed="${lSaved.has(x.id)}" aria-label="Save this listing">${lSaved.has(x.id) ? "♥" : "♡"}</button></div>
     <div class="lin"><div class="lprice">${lPrice(x)}</div>${lDrop(x)}<div class="lfacts">${esc(lFacts(x))}</div><div class="lwhere">${esc(lWhere(x))}</div>
     <div class="lsrc">${x.agency ? esc(x.agency) + " · " : ""}${lLinks(x)}</div>
-    <div class="lact"><a class="open" href="${lUrl(x.links[0][1])}" target="_blank" rel="noopener noreferrer">Open advert</a>${lPin(x)}</div></div></article>`;
+    <div class="lact"><a class="open" href="${lUrl(x.links[0][1])}" target="_blank" rel="noopener noreferrer">Open advert</a>${!L_ALONE && x.exact && x.kind === "land" ? `<button data-l="find" data-id="${esc(x.id)}">Find the plot</button>` : lPin(x)}</div></div></article>`;
 }
 const lRow = x => `<tr><td><a href="${lUrl(x.links[0][1])}" target="_blank" rel="noopener noreferrer">${esc(x.type)}</a></td><td>${x.deal === "rent" ? "Rent" : "Sale"}</td><td>${esc(lWhere(x))}</td><td class="num">${lEur(x.price)}</td><td class="num">${lSq(x.m2) || "—"}</td><td class="num">${lPer(x) ? lEur(lPer(x)) : "—"}</td><td class="num">${x.rooms ? x.rooms + (x.roomsPlus ? "+" : "") : "—"}</td><td>${lLinks(x)}</td><td><div class="lact">${lPin(x)}</div></td></tr>`;
 
@@ -68,8 +68,8 @@ function lShell() {
     <input type="number" id="lMmin" min="0" placeholder="Min m²" aria-label="Smallest size" value="${esc(lF.mmin)}">
     <select id="lRooms" aria-label="Rooms">${[["", "Any rooms"], ["2", "2+ rooms"], ["3", "3+ rooms"], ["4", "4+ rooms"], ["5", "5+ rooms"]].map(o => opt(o[0], o[1], String(lF.rooms))).join("")}</select>
     ${[["drop", "Price cut"], ["pin", "Has a location"], ["saved", "♥ Saved"]].map(([k, l]) => `<button data-l="flip" data-k="${k}" class="lx${lF[k] ? " on" : ""}" aria-pressed="${!!lF[k]}">${l}</button>`).join("")}<button data-l="clear">Clear</button></div>
-    <div class="lbody"><div class="lhead"><h2 id="lCount"></h2><span class="muted" id="lSub"></span><select id="lSort" aria-label="Sort">${[["new", "Newest first"], ["low", "Lowest price"], ["high", "Highest price"], ["per", "Lowest € per m²"], ["big", "Largest first"]].map(o => opt(o[0], o[1], lF.sort)).join("")}</select>${seg("show", [["photos", L_ALONE ? "Cards" : "Photos"], ["table", "Table"]])}${L_ALONE ? "" : `<button data-l="tomap">Map</button>`}</div>
-    <div id="lList"></div><p class="lnote">${esc(lData.note)}</p></div>`;
+    <div class="lbody"><div class="lhead"><h2 id="lCount"></h2><span class="muted" id="lSub"></span><select id="lSort" aria-label="Sort">${[["new", "Newest first"], ["low", "Lowest price"], ["high", "Highest price"], ["per", "Lowest € per m²"], ["big", "Largest first"]].map(o => opt(o[0], o[1], lF.sort)).join("")}</select>${seg("show", [["photos", L_ALONE ? "Cards" : "Photos"], ["table", "Table"], ["prices", "Prices"]])}${L_ALONE ? "" : `<button data-l="tomap">Map</button>`}</div>
+    <div id="lList"></div><p class="lnote">${esc(typeof LANG !== "undefined" && LANG === "hr" ? "Pročitano s portala nekretnine.hr i gohome.hr (koji okuplja Njuškalo, Crozillu i agencije) 29. prosinca 2026. Ovo je snimka, ne živi popis: provjerite oglas prije poziva. Cijene su tražene cijene. Samo domovi i zemljište, bez poslovnih prostora i garaža." : lData.note)}</p></div>`;
   for (const [id, k, ev] of [["lQ", "q", "input"], ["lPmin", "pmin", "input"], ["lPmax", "pmax", "input"], ["lMmin", "mmin", "input"], ["lTown", "town", "change"], ["lType", "type", "change"], ["lRooms", "rooms", "change"], ["lSort", "sort", "change"]]) {
     let t; document.getElementById(id).addEventListener(ev, e => { clearTimeout(t); t = setTimeout(() => { lF[k] = e.target.value; lShown = L_PAGE; lList(); }, ev === "input" ? 250 : 0); });
   }
@@ -79,6 +79,7 @@ function lList() {
   const all = lFiltered(), part = all.slice(0, lShown), el = document.getElementById("lList"), prices = all.map(lPer).filter(Boolean).sort((a, b) => a - b);
   document.getElementById("lCount").textContent = `${all.length.toLocaleString("en-GB")} ${all.length === 1 ? "listing" : "listings"}`;
   document.getElementById("lSub").textContent = prices.length > 4 && (lF.kind || lF.type) ? `Middle asking price ${lEur(prices[prices.length >> 1])}/m²` : "";
+  if (lF.show === "prices") { el.innerHTML = lPrices(); if (lMapOn) lDraw(); return; }
   el.innerHTML = !all.length ? `<div class="empty">Nothing matches these filters. <button data-l="clear">Clear filters</button></div>` :
     (lF.show === "table" ? `<div class="tblwrap"><table class="ltbl" data-own><thead><tr><th>Type</th><th>Deal</th><th>Where</th><th class="num">Price</th><th class="num">Size</th><th class="num">€/m²</th><th class="num">Rooms</th><th>Adverts</th><th></th></tr></thead><tbody>${part.map(lRow).join("")}</tbody></table></div>` : `<div class="lgrid">${part.map(lCard).join("")}</div>`) +
     (all.length > part.length ? `<button class="lmore" data-l="more">Show more (${(all.length - part.length).toLocaleString("en-GB")} left)</button>` : "");
@@ -100,6 +101,7 @@ document.addEventListener("click", e => {
   else if (a === "more-filters") b.closest(".lbar").classList.toggle("all");
   else if (a === "save") { lSaved.has(id) ? lSaved.delete(id) : lSaved.add(id); lPut(L_SAVED, [...lSaved]); const on = lSaved.has(id); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.textContent = on ? "♥" : "♡"; }
   else if (a === "map") lShowOnMap(id);
+  else if (a === "find") lShowOnMap(id).then(() => document.querySelector('.lpop [data-l="parcel"]')?.click());
   else if (a === "tomap") { setView("map"); lSetMap(true); }
   else if (a === "parcel") lParcel(id, b);
   else if (a === "site") lSite(id);
@@ -168,5 +170,102 @@ if (!L_ALONE) {
       d.innerHTML = `<b>Advertised within 150 m: ${near.length}</b>` + near.slice(0, 4).map(([m, x]) => `<a href="${lUrl(x.links[0][1])}" target="_blank" rel="noopener noreferrer">${lEur(x.price)} · ${esc(x.type)} ${lSq(x.m2)} · ${Math.round(m)} m</a>`).join("");
       box.appendChild(d);
     }).catch(() => {});
+  };
+}
+
+/* ---------- an advert becomes a prospect ----------
+   The plot under the advertiser's pin is looked up first and shown; nothing is saved until the second press. */
+const lMid = a => { const s = a.slice().sort((p, q) => p - q); return s.length ? (s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null; };
+const lProsName = (x, m) => `${x.kind === "land" ? "Land" : x.type}, ${x.area || x.town}${m ? ` (${m.parcel_no})` : ""}`;
+let lMatch = {};
+if (!L_ALONE) {
+  const parcelV24 = lParcel;
+  lParcel = async function (id, btn) {
+    const x = lById(id), out = document.getElementById("lPar"); btn.disabled = true; out.textContent = "Looking up the plot…";
+    try {
+      const m = ((await api(`what=parcel_at&lat=${x.lat}&lon=${x.lng}`, KEY)).matches || [])[0]; lMatch[id] = m || null;
+      if (!m) { out.innerHTML = `<div class="lnear">No plot of ours under this pin.</div>`; return; }
+      const off = x.kind === "land" && x.m2 && m.area_m2 ? Math.abs(m.area_m2 - x.m2) / x.m2 : null;
+      const mine = opsData.find(o => o.name === m.prospect);
+      out.innerHTML = `<div class="lnear"><b>Parcel ${esc(m.parcel_no)}</b> ${esc(m.ko || "")}${m.area_m2 ? " · " + lSq(m.area_m2) : ""}<br>${off == null ? "" : off < 0.05 ? "Size matches the advert" : `The advert says ${lSq(x.m2)}: this may be the wrong plot, or several plots`}
+        <a href="${esc(regUrl(m.nat_ref))}" target="_blank" rel="noopener">State registry</a>
+        ${mine ? `<button class="add" data-click="openProspect(${+mine.id})">Open the prospect</button>` : m.prospect ? `<span>Already in Operations: ${esc(m.prospect)}</span>` : `<button class="add" data-l="prospect" data-id="${esc(id)}">${off != null && off >= 0.05 ? "Make it a prospect anyway" : "Make it a prospect"}</button>`}</div>`;
+    } catch (e) { out.textContent = "Lookup failed: " + e.message; }
+    finally { btn.disabled = false; }
+  };
+}
+async function lProspect(id, btn) {
+  const x = lById(id), m = lMatch[id], name = lProsName(x, m); btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    const before = new Set(opsData.map(o => o.id));
+    await api(`what=add_prospect&label=${encodeURIComponent(name)}&lat=${x.lat}&lon=${x.lng}`, KEY);
+    await loadData();
+    const o = opsData.filter(p => !before.has(p.id)).find(p => p.name === name) || opsData.filter(p => p.name === name).pop();
+    if (!o) { toast(`${name} is saved. Find it in Operations.`); btn.textContent = "Saved ✓"; return; }
+    const text = `From an advert: asking price ${lEur(x.price)}${x.m2 ? `, ${lSq(x.m2)}` : ""}${lPer(x) ? `, ${lEur(lPer(x))} per m²` : ""}. ${x.agency ? x.agency + ". " : ""}${x.links.slice(0, 3).map(l => l[1]).join(" ")}`;
+    let noted = true; try { await api(`what=journal_add&prospect=${o.id}&text=${encodeURIComponent(text)}`, KEY); } catch (e) { noted = false; }
+    toast(noted ? `${name} is in Operations, with the asking price and the advert in its journal ✓` : `${name} is in Operations. Its note with the asking price could not be saved.`);
+    openProspect(o.id);
+  } catch (e) { btn.disabled = false; btn.textContent = "Make it a prospect"; toast("Could not save the prospect: " + e.message, "bad"); }
+}
+
+/* ---------- prices by area ---------- */
+const L_MIN = 4; // fewer adverts than this say nothing about an area
+function lAreas(items) {
+  const g = new Map();
+  for (const x of items) { const p = lPer(x); if (!p) continue; const k = x.town + "|" + (x.area && x.area !== x.town ? x.area : ""); if (!g.has(k)) g.set(k, []); g.get(k).push(x); }
+  return [...g].map(([k, xs]) => { const [town, area] = k.split("|"), ps = xs.map(lPer).sort((a, b) => a - b), at = xs.filter(x => x.lat);
+    return { town, area, n: xs.length, mid: lMid(ps), low: ps[Math.floor(ps.length * .25)], high: ps[Math.min(ps.length - 1, Math.floor(ps.length * .75))], lat: lMid(at.map(x => x.lat)), lng: lMid(at.map(x => x.lng)), located: at.length }; })
+    .filter(a => a.n >= L_MIN).sort((a, b) => b.mid - a.mid);
+}
+function lPrices() {
+  const base = Object.assign({}, lF); let kind = lF.kind || (lF.type ? "" : "home");
+  lF = Object.assign({}, lF, { deal: "sale", kind }); const items = lFiltered(); lF = base;
+  const rows = lAreas(items), top = Math.max(1, ...rows.map(r => r.high)), all = items.map(lPer).filter(Boolean);
+  if (!rows.length) return `<div class="empty">Too few adverts with a price and a size to compare areas. Clear some filters.</div>`;
+  const what = lF.type ? lF.type : kind === "land" ? "Land" : "Homes";
+  return `<div class="lprhead"><p><b>${esc(what)} for sale: middle asking price ${lEur(lMid(all))} per m²</b><br><span class="muted">From ${all.length.toLocaleString("en-GB")} adverts. The bar runs from the lower to the upper quarter of prices; the mark is the middle.</span></p>${L_ALONE ? "" : `<button data-l="prmap" class="${lPrOn ? "on" : ""}">Show prices on the map</button>`}</div>
+    <div class="lpr">${rows.map(r => `<button data-l="prpick" data-town="${esc(r.town)}" data-area="${esc(r.area)}"><span class="lprn"><b>${esc(r.area || r.town)}</b><small>${r.area ? esc(r.town) + " · " : ""}${r.n} adverts</small></span><span class="lprb"><i style="left:${100 * r.low / top}%;width:${Math.max(1, 100 * (r.high - r.low) / top)}%"></i><u style="left:${100 * r.mid / top}%"></u></span><span class="lprv">${lEur(r.mid)}</span></button>`).join("")}</div>`;
+}
+let lPrOn = false;
+const L_RAMP = ["#D7C6EE", "#A98AD8", "#7A50B8", "#4A2482"]; // one hue, light to dark: never the stage colours
+const lPrSet = on => { lPrOn = on; const b = document.getElementById("prOff"); if (b) b.hidden = !on; document.body.classList.toggle("pricing", on); lPrDraw(); };
+function lPrDraw() {
+  if (L_ALONE || !map || !map.getLayer("parcel-fill")) return;
+  const kind = lF.kind || "home", rows = lPrOn && lData ? lAreas(lData.items.filter(x => x.deal === "sale" && x.kind === kind)).filter(r => r.located >= 3) : [];
+  const v = rows.map(r => r.mid).sort((a, b) => a - b), q = f => v[Math.floor((v.length - 1) * f)] || 1;
+  const geo = { type: "FeatureCollection", features: rows.map(r => ({ type: "Feature", geometry: { type: "Point", coordinates: [r.lng, r.lat] }, properties: { t: `${r.area || r.town}\n€${Math.round(r.mid).toLocaleString("en-GB")}`, c: L_RAMP[r.mid <= q(.25) ? 0 : r.mid <= q(.5) ? 1 : r.mid <= q(.75) ? 2 : 3], town: r.town, area: r.area } })) };
+  if (map.getSource("prices")) return void map.getSource("prices").setData(geo);
+  map.addSource("prices", { type: "geojson", data: geo });
+  map.addLayer({ id: "price-dot", type: "circle", source: "prices", paint: { "circle-color": ["get", "c"], "circle-radius": 13, "circle-stroke-color": "#141F26", "circle-stroke-width": 2 } });
+  map.addLayer({ id: "price-label", type: "symbol", source: "prices", layout: { "text-field": ["get", "t"], "text-font": ["Open Sans Semibold"], "text-size": 13, "text-offset": [0, 1.9], "text-anchor": "top" }, paint: { "text-color": "#E9E0C9", "text-halo-color": "#141F26", "text-halo-width": 2 } });
+  map.on("click", "price-dot", e => { const p = e.features[0].properties; lPick(p.town, p.area); });
+}
+function lPick(town, area) { lF = Object.assign({}, L_DEF, { town, q: area, kind: lF.kind, type: lF.type }); lShown = L_PAGE; if (L_ALONE || document.body.dataset.view === "listings") { lShell(); lList(); } else { lPut(L_LS, lF); setView("listings"); } }
+// flats asked for near a building site: used by the Sites calculator
+async function lNearPrice(lat, lon) {
+  await loadListings();
+  for (const km of [1.5, 3, 6]) { const p = lData.items.filter(x => x.deal === "sale" && x.type === "Flat" && x.lat && lPer(x) && lMetres(x, lat, lon) < km * 1000).map(lPer); if (p.length >= 8) return { mid: lMid(p), n: p.length, km }; }
+  return null;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-l]"); if (!b) return;
+  if (b.dataset.l === "prospect") lProspect(b.dataset.id, b);
+  else if (b.dataset.l === "prpick") lPick(b.dataset.town, b.dataset.area);
+  else if (b.dataset.l === "prmap") { lPrSet(!lPrOn); b.classList.toggle("on", lPrOn); if (lPrOn) { setView("map"); map.flyTo({ center: [16.47, 43.53], zoom: 11.2 }); } }
+});
+if (!L_ALONE) {
+  const off = document.createElement("div"); off.id = "prOff"; off.hidden = true;
+  off.innerHTML = `<span>Lower</span>${L_RAMP.map(c => `<i style="background:${c}"></i>`).join("")}<span>Higher €/m²</span><button>Hide area prices</button>`;
+  off.querySelector("button").onclick = () => lPrSet(false);
+  document.getElementById("mapwrap").append(off);
+  // the flat price near this site, offered under the numbers
+  const trayV24 = siteTray;
+  siteTray = function () {
+    trayV24(); const sums = document.getElementById("siteSums"); if (!siteOn || !site.length || !sums) return;
+    const [w, s, e2, n] = boxOf(site[0].g), key = site[0].id;
+    lNearPrice((s + n) / 2, (w + e2) / 2).then(r => { if (!r || !site.length || site[0].id !== key || !sums.isConnected || document.getElementById("nearPr")) return;
+      const d = document.createElement("p"); d.id = "nearPr"; d.className = "lnear"; d.innerHTML = `Flats within ${r.km} km ask a middle price of <b>${lEur(r.mid)} per m²</b> (${r.n} adverts). Asking prices, not sold prices. <button class="mini">Use it</button>`;
+      d.querySelector("button").onclick = () => { siteIn.price = Math.round(r.mid / 10) * 10; try { localStorage.setItem("dj-site-inputs", JSON.stringify(siteIn)); } catch (x) {} siteTray(); }; sums.after(d); }).catch(() => {});
   };
 }

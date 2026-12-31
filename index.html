@@ -255,8 +255,8 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
 @media (pointer:coarse){#areaBtn{display:none}} /* drawing a box needs a mouse; Site does the same by tapping */
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="app-listings.css?v=26">
-<link rel="stylesheet" href="theme.css?v=27">
+<link rel="stylesheet" href="app-listings.css?v=28">
+<link rel="stylesheet" href="theme.css?v=28">
 </head>
 <body>
 <div id="gate"><div class="card">
@@ -313,6 +313,7 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
     <button class="go" id="keyGo">Open the map</button>
   </details>
   <div class="err" id="keyErr" role="status" aria-live="polite"></div>
+  <button type="button" class="linkish" id="gateLang" data-asis></button>
   <button id="gGo" hidden aria-hidden="true" tabindex="-1"></button><!-- kept so app-1.js v19 loads; Google sign-in is retired -->
 </div></div>
 
@@ -332,6 +333,7 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
     <button id="settingsBtn"></button>
     <button id="noticesBtn"></button>
     <button id="themeBtn"></button>
+    <button id="langBtn"></button>
     <button id="helpBtn"></button>
     <button id="refreshBtn"></button>
     <hr>
@@ -614,17 +616,18 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
 </div>
 </div>
 
+<script src="app-lang.js?v=28"></script>
 <script src="app-1.js?v=23"></script>
 <script src="app-plus.js?v=23"></script>
 <script src="app-2.js?v=26"></script>
 <script src="app-3.js?v=23"></script>
-<script src="app-4.js?v=23"></script>
+<script src="app-4.js?v=28"></script>
 <script src="app-5.js?v=23"></script>
 <script src="app-ux.js?v=23"></script>
 <script src="app-signin.js?v=26"></script>
 <script src="app-today.js?v=23"></script>
 <script src="app-sites.js?v=23"></script>
-<script src="app-listings.js?v=26"></script>
-<script src="app-shell.js?v=26"></script>
+<script src="app-listings.js?v=28"></script>
+<script src="app-shell.js?v=28"></script>
 </body>
 </html>

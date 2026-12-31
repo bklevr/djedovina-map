@@ -6,6 +6,7 @@ const ICONS = {
   moon: "M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10", search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-4-4", close: "M6 6l12 12M18 6L6 18",
   filter: "M4 6h16M7 12h10M10 18h4", home: "M4 11l8-7 8 7v9H4zM10 20v-6h4v6", tag: "M4 4h8l8 8-8 8-8-8zM8 8h.01", join: "M4 4h9v9H4zM11 11h9v9h-9z",
   layers: "M12 4l9 5-9 5-9-5zM3 14l9 5 9-5", hash: "M9 4L7 20M17 4l-2 16M4 9h16M3 15h16", area: "M4 4h3M10.5 4h3M17 4h3v3M20 10.500v3M20 17v3h-3M13.500 20h-3M7 20H4v-3M4 13.500v-3M4 7V4",
+  globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3c3 3 3.500 6 3.500 9s-.5 6-3.500 9c-3-3-3.500-6-3.500-9s.5-6 3.500-9",
   today: "M5 6h14v14H5zM5 10h14M9 4v4M15 4v4", map: "M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14", people: "M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M3 20c0-4 2.500-6 6-6s6 2 6 6M16 4.500a3.500 3.500 0 0 1 0 6M17.500 14.500c2.300.8 3.500 2.700 3.500 5.500", grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 11v5M12 8h.01"
 };
 const ico = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`;
@@ -23,6 +24,12 @@ for (const [id, icon] of [["baseBtn", "layers"], ["filtersBtn", "filter"]]) {
 }
 // an advert photo that no longer exists leaves a clean "no photo" tile
 document.addEventListener("error", e => { if (e.target.matches?.(".lpic img,.lpop img")) { const p = e.target.closest(".lpic"); e.target.remove(); if (p && !p.querySelector(".nop")) p.insertAdjacentHTML("afterbegin", '<span class="nop">No photo</span>'); } }, true);
+
+/* English or Croatian */
+for (const id of ["langBtn", "gateLang"]) {
+  const l = LANG === "hr" ? "English" : "Hrvatski"; if (id === "langBtn") withIcon(id, "globe", l); else byId(id).textContent = l;
+  byId(id).setAttribute("data-asis", ""); byId(id).lang = LANG === "hr" ? "en" : "hr"; byId(id).onclick = () => setLang(LANG === "hr" ? "en" : "hr");
+}
 
 /* light, dark, or whatever the device uses */
 const THEMES = { auto: "Same as device", light: "Light", dark: "Dark" };

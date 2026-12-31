@@ -34,7 +34,7 @@ create table if not exists private.push_device (
 create index if not exists push_device_email_idx on private.push_device (email);
 create table if not exists private.notify_pref (
   email text primary key, off text[] not null default '{}',
-  quiet_from time, quiet_to time, digest_at time, lang text not null default 'en' check (lang in ('en', 'hr'))
+  digest_at time default '07:30', lang text not null default 'en' check (lang in ('en', 'hr'))
 );
 create table if not exists private.notify_event (
   id bigint generated always as identity primary key,
@@ -65,16 +65,16 @@ begin
   if not private.is_team() then raise exception 'not approved' using errcode = '42501'; end if;
   select * into p from private.notify_pref where email = e;
   return jsonb_build_object('key', (select value from private.notify_state where key = 'vapid_public'),
-    'off', coalesce(to_jsonb(p.off), '[]'), 'quiet_from', to_char(p.quiet_from, 'HH24:MI'), 'quiet_to', to_char(p.quiet_to, 'HH24:MI'), 'digest_at', to_char(p.digest_at, 'HH24:MI'),
+    'off', coalesce(to_jsonb(p.off), '[]'), 'digest_at', to_char(case when p.email is null then '07:30'::time else p.digest_at end, 'HH24:MI'), -- on at 07:30 until the person says otherwise
     'devices', coalesce((select jsonb_agg(jsonb_build_object('id', d.id, 'device', d.device, 'since', d.created_at, 'last_ok', d.last_ok, 'tail', right(d.endpoint, 24)) order by d.created_at) from private.push_device d where d.email = e), '[]'));
 end $$;
-create or replace function public.notify_save(p_off text[], p_quiet_from time, p_quiet_to time, p_digest_at time, p_lang text) returns void
+create or replace function public.notify_save(p_off text[], p_digest_at time, p_lang text) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not private.is_team() then raise exception 'not approved' using errcode = '42501'; end if;
-  insert into private.notify_pref (email, off, quiet_from, quiet_to, digest_at, lang)
-  values (lower(auth.jwt() ->> 'email'), coalesce(p_off, '{}'), p_quiet_from, p_quiet_to, p_digest_at, case when p_lang = 'hr' then 'hr' else 'en' end)
-  on conflict (email) do update set off = excluded.off, quiet_from = excluded.quiet_from, quiet_to = excluded.quiet_to, digest_at = excluded.digest_at, lang = excluded.lang;
+  insert into private.notify_pref (email, off, digest_at, lang)
+  values (lower(auth.jwt() ->> 'email'), coalesce(p_off, '{}'), p_digest_at, case when p_lang = 'hr' then 'hr' else 'en' end)
+  on conflict (email) do update set off = excluded.off, digest_at = excluded.digest_at, lang = excluded.lang;
 end $$;
 create or replace function public.push_on(p_endpoint text, p_p256dh text, p_auth text, p_device text) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -93,21 +93,11 @@ begin
   if not private.is_team() then raise exception 'not approved' using errcode = '42501'; end if;
   delete from private.push_device where email = lower(auth.jwt() ->> 'email') and (endpoint = p_endpoint or id = p_id);
 end $$;
-revoke execute on function public.notify_get(), public.notify_save(text[], time, time, time, text), public.push_on(text, text, text, text), public.push_off(text, bigint) from public, anon;
-grant execute on function public.notify_get(), public.notify_save(text[], time, time, time, text), public.push_on(text, text, text, text), public.push_off(text, bigint) to authenticated;
+revoke execute on function public.notify_get(), public.notify_save(text[], time, text), public.push_on(text, text, text, text), public.push_off(text, bigint) from public, anon;
+grant execute on function public.notify_get(), public.notify_save(text[], time, text), public.push_on(text, text, text, text), public.push_off(text, bigint) to authenticated;
 
--- when may this person be disturbed: now, or when their quiet hours end (Croatian time)
-create or replace function private.after_quiet(p_from time, p_to time, p_now timestamptz default now()) returns timestamptz
-language sql stable set search_path = '' as $$
-  select case
-    when p_from is null or p_to is null or p_from = p_to then p_now
-    when (p_from < p_to and l::time >= p_from and l::time < p_to) or (p_from > p_to and l::time < p_to) then (l::date + p_to) at time zone 'Europe/Zagreb'
-    when p_from > p_to and l::time >= p_from then (l::date + 1 + p_to) at time zone 'Europe/Zagreb'
-    else p_now end
-  from (select p_now at time zone 'Europe/Zagreb' as l) x
-$$;
-
--- one event, handed to each approved person who has a device and has not switched this kind off
+-- one event, handed to each approved person who has a device and has not switched this kind off.
+-- There are no quiet hours: the phone's own ringer and Do Not Disturb decide (David, 31 Dec 2026).
 create or replace function private.notify_add(p_ref text, p_kind text, p_title text, p_body text, p_title_hr text, p_body_hr text, p_url text, p_actor text default null, p_only text default null) returns void
 language plpgsql security definer set search_path = '' as $$
 declare v_id bigint;
@@ -116,8 +106,8 @@ begin
   values (p_ref, p_kind, left(p_title, 120), left(coalesce(p_body, ''), 300), left(p_title_hr, 120), left(p_body_hr, 300), coalesce(p_url, '/'), lower(p_actor), lower(p_only))
   on conflict (ref) do nothing returning id into v_id;
   if v_id is null then return; end if;
-  insert into private.notify_delivery (event_id, email, due_at)
-  select v_id, lower(u.email), case when p_kind = 'test' then now() else private.after_quiet(p.quiet_from, p.quiet_to) end
+  insert into private.notify_delivery (event_id, email)
+  select v_id, lower(u.email)
   from public.app_user u left join private.notify_pref p on p.email = lower(u.email)
   where exists (select 1 from private.push_device d where d.email = lower(u.email))
     and (p_only is null or lower(u.email) = lower(p_only)) and lower(u.email) is distinct from lower(p_actor)
@@ -128,6 +118,7 @@ end $$;
 create or replace function public.notify_claim() returns jsonb language plpgsql security definer set search_path = '' as $$
 declare v jsonb;
 begin
+  insert into private.notify_state values ('sender_at', now()::text) on conflict (key) do update set value = excluded.value; -- read by the watchdog
   update private.notify_delivery d set status = 'dropped' where d.status = 'waiting'
     and (d.tries >= 5 or not exists (select 1 from public.app_user u where lower(u.email) = d.email) or not exists (select 1 from private.push_device x where x.email = d.email));
   with due as (
@@ -181,7 +172,7 @@ end $$;
 create or replace function public.notify_is_cron(p_secret text) returns boolean language sql stable security definer set search_path = '' as $$
   select coalesce(length(p_secret) >= 32 and (select sha256(convert_to(decrypted_secret, 'utf8')) from vault.decrypted_secrets where name = 'notify_cron') = sha256(convert_to(p_secret, 'utf8')), false)
 $$;
-revoke execute on function private.after_quiet(time, time, timestamptz), private.notify_add(text, text, text, text, text, text, text, text, text) from public, anon, authenticated;
+revoke execute on function private.notify_add(text, text, text, text, text, text, text, text, text) from public, anon, authenticated;
 revoke execute on function public.notify_claim(), public.notify_done(jsonb, bigint[], bigint[], bigint[]), public.notify_test(text), public.notify_keys(text, text), public.notify_is_cron(text) from public, anon, authenticated;
 grant execute on function public.notify_claim(), public.notify_done(jsonb, bigint[], bigint[], bigint[]), public.notify_test(text), public.notify_keys(text, text), public.notify_is_cron(text) to service_role;
 do $$ begin

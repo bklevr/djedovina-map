@@ -36,11 +36,10 @@ function nDraw() {
   else if (blocked) top = `<p>This browser is blocking notifications from Djedovina. Allow them in the browser's settings for this site, then reload.</p>`;
   else top = on ? `<div class="nbtns"><button data-n="test" class="add">Send me a test</button><button data-n="off">Turn off for this device</button></div>` : `<button data-n="on" class="add">Turn on for this device</button>`;
   const opt = (v, set) => `<option value="${v}"${v === (set || "") ? " selected" : ""}>${v || "Off"}</option>`, hours = ["", ...Array.from({ length: 48 }, (_, i) => `${String(i >> 1).padStart(2, "0")}:${i % 2 ? "30" : "00"}`)];
-  const pick = (k, set) => `<select data-n="${k}" aria-label="${{ quiet_from: "Quiet from", quiet_to: "to", digest_at: "Morning summary at" }[k]}">${hours.map(h => opt(h, set)).join("")}</select>`;
+  const pick = (k, set) => `<select data-n="${k}" aria-label="${{ digest_at: "Morning summary at" }[k]}">${hours.map(h => opt(h, set)).join("")}</select>`;
   const others = nState.devices.filter(d => !(nSub && nSub.endpoint.endsWith(d.tail)));
   nBox.innerHTML = `<h3>On this device</h3>${top}<p id="nSay" class="muted" role="status">${esc(nErr)}</p>` +
     (nState.devices.length ? `<h3>What to tell me about</h3>${N_KINDS.map(([k, t]) => `<label class="swrow"><span>${t}</span><input type="checkbox" class="sw" data-kind="${k}"${nState.off.includes(k) ? "" : " checked"}></label>`).join("")}
-    <div class="swrow"><span>Quiet from</span><span>${pick("quiet_from", nState.quiet_from)} <span>to</span> ${pick("quiet_to", nState.quiet_to)}</span></div>
     <div class="swrow"><span>Morning summary at</span>${pick("digest_at", nState.digest_at)}</div>` : "") +
     (others.length ? `<h3>Other devices</h3>${others.map(d => `<div class="swrow"><span>${esc(d.device)} <span class="muted">${esc(d.since.slice(0, 10))}</span></span><button class="mini" data-n="drop" data-id="${+d.id}">Turn off</button></div>`).join("")}` : "") + `<h3>What is new</h3>`;
 }
@@ -59,7 +58,7 @@ async function nTurnOff() {
   const s = nSub; await nRpc("push_off", { p_endpoint: s.endpoint }); await s.unsubscribe().catch(() => {});
   nSub = null; await nLoad(); nSay("Notifications are off for this device.");
 }
-const nKeep = () => nRpc("notify_save", { p_off: nState.off, p_quiet_from: nState.quiet_from || null, p_quiet_to: nState.quiet_to || null, p_digest_at: nState.digest_at || null, p_lang: LANG });
+const nKeep = () => nRpc("notify_save", { p_off: nState.off, p_digest_at: nState.digest_at || null, p_lang: LANG });
 nBox.addEventListener("click", async e => {
   const b = e.target.closest("button[data-n]"); if (!b || nBusy) return;
   nBusy = true; b.disabled = true;
@@ -77,3 +76,7 @@ nBox.addEventListener("change", async e => {
 });
 document.getElementById("bellBtn").addEventListener("click", () => { if (document.getElementById("alertsSide").classList.contains("open")) { nDraw(); nLoad(); navigator.clearAppBadge?.().catch(() => {}); } });
 if (nCan) navigator.serviceWorker.addEventListener("message", e => { if (/^#\/[a-z]+(\/[\w.,-]+)?$/.test(e.data?.go || "")) { location.hash = e.data.go; if (booted) goRoute(); } });
+// who did it, so that the person who did the work is not told about it
+const workMark = () => { if (SUPA && AUTH_TOKEN) nRpc("work_mark").catch(() => {}); };
+const apiBeforeMark = api;
+api = async function (qs, key) { const d = await apiBeforeMark(qs, key); if (/(^|&)what=(add_prospect|set_stage)(&|$)/.test(qs)) workMark(); return d; };

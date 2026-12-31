@@ -221,7 +221,7 @@ function bindDraw() {
       });
       const d = await r.json();
       if (d.error) throw new Error(d.error);
-      loadData();
+      workMark(); loadData();
       setTimeout(() => alert(`Saved ✓ — ${d.parcels_linked} parcel(s) linked to "${label || def}". Find it in Operations and in the Research queue.`), 100);
     } catch (err) { alert("Could not save the selection: " + err.message); }
   });

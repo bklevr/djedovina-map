@@ -22,7 +22,9 @@ Every commit to `main` is built and published by Cloudflare Workers Builds (`npm
 | `app-listings.js`, `app-listings.css` | For sale & rent: advertised homes and land as photos, a table and map pins |
 | `listings.json` | the adverts, a snapshot with its read date inside; replaced whole at each refresh |
 | `landing/` | the public page in nine languages |
-| `supabase/` | database migrations and the `crm` function (all applied and live, 24 Dec 2026) |
+| `supabase/` | database migrations, the `crm` function and `notify`, which sends the notifications |
+
+**Notifications.** `private.notify_collect()` finds what is new, every five minutes, and `notify` sends it. An event is added by calling `private.notify_add` with a fixed reference, so it is sent once. `private.notify_watchdog()` puts a line in the bell when the timetable or the sender stands still.
 
 **Two registers, two numberings.** The harvest reads the cadastre: each number is a possession sheet (posjedovni list), shown as "Sheet 913". Land-registry folios (zk. uložak) typed from an extract are stored as `ZK 905` and shown as "Folio 905". Never look one up as the other.
 

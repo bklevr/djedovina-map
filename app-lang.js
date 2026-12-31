@@ -666,8 +666,6 @@ Owner changes on watched items|Promjene vlasnika na praćenim stavkama
 Next steps due today|Koraci koji dospijevaju danas
 Work by the team (stages, prospects, meetings)|Rad tima (faze, predmeti, sastanci)
 Shared site drafts|Zajedničke skice lokacija
-Quiet from|Tiho od
-to|do
 Morning summary at|Jutarnji sažetak u
 What is new|Što je novo
 Show changes in this list|Prikaži promjene na ovom popisu

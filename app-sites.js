@@ -168,7 +168,7 @@ async function siteSave() {
   try {
     const r = await fetch(`${ENDPOINT}?what=add_area`, { method: "POST", headers: authHeaders(Object.assign({ "content-type": "application/json" }, KEY ? { "x-team-key": KEY } : {})), body: JSON.stringify({ label, parcel_ids: site.map(p => p.id) }) });
     const d = await r.json(); if (!r.ok || d.error) throw new Error(d.error || "server " + r.status);
-    siteName = label; await siteDraft();
+    workMark(); siteName = label; await siteDraft();
     toast(`"${label}" is in Operations with ${plural(d.parcels_linked ?? site.length, "parcel")} ✓`);
     siteMode(false); await loadData();
   } catch (e) { btn.disabled = false; btn.textContent = "Add to Operations"; toast("Could not save the site: " + e.message, "bad"); }

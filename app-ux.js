@@ -21,15 +21,16 @@ const READS = new Set(["status", "notices", "pins", "ops", "notice_pins", "parce
   "person_holdings", "match_queue", "changes", "folio_lookup", "folio_history", "watch_list", "conflicts", "worklist", "ledger", "heirs", "docs", "suggest", "addr", "parcel_at", "alerts"]);
 const apiV20 = api;
 let zonesGeo = null, signedOutShown = false;
-api = async function (qs, key) {
+api = async function (qs, key, signal) {
   const what = new URLSearchParams(qs).get("what");
   const tries = READS.has(what) ? 3 : 1; // a write is never sent twice
   for (let i = 1; ; i++) {
     try {
-      const d = await apiV20(qs, key);
+      const d = await apiV20(qs, key, signal);
       if (what === "zones" && d && d.type === "FeatureCollection") { zonesGeo = d; setTimeout(applyFilters, 0); }
       return d;
     } catch (e) {
+      if (e.name === "AbortError") throw e; // stopped on purpose
       if (e.message === "unauthorized") {
         if (booted) await signInEnded();
         throw e;
@@ -80,7 +81,7 @@ loadDots = async function () {
     if (d === dotsShown && map.getSource("dotsrc")) return;
     const real = api;
     // hand the kept copy to the original drawing code
-    api = async (qs, key) => qs === "what=parcel_dots" ? d : real(qs, key);
+    api = async (qs, key, signal) => qs === "what=parcel_dots" ? d : real(qs, key, signal);
     const p = loadDotsV20(); api = real; await p;
     dotsShown = d;
   } catch (e) { /* the overview is best-effort */ }

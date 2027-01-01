@@ -90,7 +90,7 @@ if (nCan) navigator.serviceWorker.addEventListener("message", e => { if (/^#\/[a
 // who did it, so that the person who did the work is not told about it
 const workMark = () => { if (SUPA && AUTH_TOKEN) nRpc("work_mark").catch(() => {}); };
 const apiBeforeMark = api;
-api = async function (qs, key) { const d = await apiBeforeMark(qs, key); if (/(^|&)what=(add_prospect|set_stage)(&|$)/.test(qs)) workMark(); return d; };
+api = async function (qs, key, signal) { const d = await apiBeforeMark(qs, key, signal); if (/(^|&)what=(add_prospect|set_stage)(&|$)/.test(qs)) workMark(); return d; };
 async function nDisconnect() { // logging out also stops the messages to this device
   const work = (async () => { const x = await (await nReg)?.pushManager.getSubscription(); if (x && AUTH_TOKEN) { await nRpc("push_off", { p_endpoint: x.endpoint }); await x.unsubscribe(); } })().catch(() => {});
   await Promise.race([work, new Promise(r => setTimeout(r, 3000))]);

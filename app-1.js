@@ -21,10 +21,10 @@ const keyErr = document.getElementById("keyErr");
 document.getElementById("keyGo").onclick = tryKey;
 document.getElementById("keyIn").addEventListener("keydown", e => { if (e.key === "Enter") tryKey(); });
 
-async function api(qs, key) {
+async function api(qs, key, signal) {
   // Team key travels in a header, never in the URL, so it cannot land in request logs.
   const k = key ?? KEY ?? "";
-  const r = await fetch(`${ENDPOINT}?${qs}`, { headers: authHeaders(k ? { "x-team-key": k } : {}) });
+  const r = await fetch(`${ENDPOINT}?${qs}`, { headers: authHeaders(k ? { "x-team-key": k } : {}), signal });
   if (r.status === 401) throw new Error("unauthorized");
   if (!r.ok) throw new Error("server " + r.status);
   return r.json();
@@ -253,16 +253,19 @@ async function boot() {
       ]
     },
     center: (savedView && isFinite(savedView.lng) && isFinite(savedView.lat)) ? [savedView.lng, savedView.lat] : [16.524, 43.557],
-    zoom: (savedView && isFinite(savedView.zoom)) ? savedView.zoom : 13.5
+    zoom: (savedView && isFinite(savedView.zoom)) ? savedView.zoom : 13.5,
+    refreshExpiredTiles: false, fadeDuration: 100
   });
   map.addControl(new maplibregl.NavigationControl());
   bindDraw();
+  // Plots load only where the map comes to rest: a new movement cancels what was asked for on the way.
+  map.on("movestart", stopLoading);
   map.on("moveend", () => {
     try {
       const c = map.getCenter();
       localStorage.setItem(VIEW_LS, JSON.stringify({ lng: +c.lng.toFixed(5), lat: +c.lat.toFixed(5), zoom: +map.getZoom().toFixed(2) }));
     } catch (e) {}
-    clearTimeout(vpTimer); vpTimer = setTimeout(loadViewportParcels, 300); dispatchEvent(new Event("dj-moved"));
+    clearTimeout(vpTimer); vpTimer = setTimeout(() => { if (!map.isMoving()) loadViewportParcels(); }, 250); dispatchEvent(new Event("dj-moved"));
   });
   map.on("load", loadData);
 }
@@ -291,9 +294,9 @@ async function loadData() {
       map.getSource("npins").setData(noticeGeo);
     } else {
       map.addSource("parcels", { type: "geojson", data: allParcels });
-      map.addLayer({ id: "parcel-fill", type: "fill", source: "parcels",
+      map.addLayer({ id: "parcel-fill", type: "fill", source: "parcels", minzoom: POLY_ZOOM - 0.6,
         paint: { "fill-color": ["get", "color"], "fill-opacity": 0.42 } });
-      map.addLayer({ id: "parcel-line", type: "line", source: "parcels",
+      map.addLayer({ id: "parcel-line", type: "line", source: "parcels", minzoom: POLY_ZOOM - 0.6,
         paint: { "line-color": ["get", "color"], "line-width": 1.2 } });
       map.addLayer({ id: "parcel-labels", type: "symbol", source: "parcels", minzoom: 16,
         layout: { "text-field": ["get", "parcel_no"], "text-font": ["Open Sans Semibold"], "text-size": 11,
@@ -328,7 +331,7 @@ async function loadData() {
       applyFilters();
     }
     loadDots();
-    lastVpKey = "";
+    lastVpKey = ""; vpForget();
     loadViewportParcels();
     renderNotices(notices);
     loadAlerts();
@@ -363,7 +366,8 @@ function applyFilters() {
   const st = document.getElementById("fStage").value;
   const min = parseFloat(document.getElementById("fMin").value);
   const max = parseFloat(document.getElementById("fMax").value);
-  const own = document.getElementById("fOwn").value;
+  const own = document.getElementById("fOwn").value, zn = document.getElementById("fZon").value;
+  const sc = parseFloat(document.getElementById("fScore").value), fr = document.getElementById("fFrag").value;
   const feats = allParcels.features.filter(f => {
     const p = f.properties;
     if (ko && p.ko !== ko) return false;
@@ -373,7 +377,6 @@ function applyFilters() {
       const [a, b] = st.split("-").map(Number);
       if (p.stage == null || p.stage < a || p.stage > b) return false;
     }
-    const zn = document.getElementById("fZon").value;
     if (zn === "unset" && p.zoning) return false;
     if (zn && zn !== "unset" && !(p.zoning || "").toLowerCase().startsWith(zn === "building" ? "building" : zn)) return false;
     if (isFinite(min) && !(p.area_m2 >= min)) return false;
@@ -383,9 +386,7 @@ function applyFilters() {
       if (own === "0" && n !== 0) return false;
       if (own !== "0" && n < parseInt(own)) return false;
     }
-    const sc = parseFloat(document.getElementById("fScore").value);
     if (isFinite(sc) && !((p.score ?? 0) >= sc)) return false;
-    const fr = document.getElementById("fFrag").value;
     if (fr && !((p.frag ?? 0) >= parseInt(fr))) return false;
     return true;
   });
@@ -400,7 +401,11 @@ function applyFilters() {
    load); past POLY_ZOOM the full polygons for the visible area are fetched and
    refreshed as the map moves. */
 const POLY_ZOOM = 14.6;
-let vpTimer = null, vpSeq = 0, lastVpKey = "";
+let vpTimer = null, vpSeq = 0, lastVpKey = "", vpAbort = null;
+function stopLoading() { clearTimeout(vpTimer); if (vpAbort) { vpAbort.abort(); vpAbort = null; } }
+// the last areas stay in memory for ten minutes, so going back to one is instant
+let vpAreas = [];
+const vpForget = () => { vpAreas = []; };
 function stageColorExpr() {
   return ["case",
     ["<", ["get", "s"], 0], "#5c6a75",
@@ -429,15 +434,20 @@ async function loadDots() {
 async function loadViewportParcels() {
   if (!map || map.getZoom() < POLY_ZOOM) return;
   const b = map.getBounds();
-  const px = (b.getEast() - b.getWest()) * 0.25, py = (b.getNorth() - b.getSouth()) * 0.25;
+  const px = (b.getEast() - b.getWest()) * 0.15, py = (b.getNorth() - b.getSouth()) * 0.15;
   const key = [b.getWest() - px, b.getSouth() - py, b.getEast() + px, b.getNorth() + py].map(v => v.toFixed(3)).join(",");
   if (key === lastVpKey) return;
   const seq = ++vpSeq;
+  stopLoading();
+  const kept = vpAreas.find(a => Date.now() - a.at < 600e3 && !a.d.truncated && map.getZoom() - a.z < 0.7 && b.getWest() >= a.box[0] && b.getSouth() >= a.box[1] && b.getEast() <= a.box[2] && b.getNorth() <= a.box[3]);
+  if (kept) { lastVpKey = kept.key; if (allParcels !== kept.d) { allParcels = kept.d; buildKoOptions(); applyFilters(); } return; }
+  const stop = vpAbort = new AbortController();
   const q = `what=parcels&minlon=${(b.getWest() - px).toFixed(5)}&minlat=${(b.getSouth() - py).toFixed(5)}&maxlon=${(b.getEast() + px).toFixed(5)}&maxlat=${(b.getNorth() + py).toFixed(5)}`;
   try {
-    const d = await api(q, KEY);
-    if (seq !== vpSeq) return; // a newer viewport superseded this request
+    const d = await api(q, KEY, stop.signal);
+    if (seq !== vpSeq || stop.signal.aborted) return; // the map has moved on
     lastVpKey = key;
+    vpAreas = [{ key, box: key.split(",").map(Number), z: map.getZoom(), at: Date.now(), d }, ...vpAreas].slice(0, 6);
     for (const f of d.features) f.properties.color = stageColor(f.properties.stage);
     allParcels = d;
     buildKoOptions();

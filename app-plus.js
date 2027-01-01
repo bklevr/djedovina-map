@@ -113,7 +113,7 @@ document.addEventListener("click", e => { if (!e.target.closest("#tools") && too
    parcels carry buildable_status, parcel colours by inside / partial / outside. Zones load from
    zoom 12 up so one request never spans the whole county. */
 const ZONES_MIN_ZOOM = 12;
-let zonesOn = false, zonesSeq = 0, lastZonesKey = "";
+let zonesOn = false, zonesSeq = 0, lastZonesKey = "", zonesAbort = null;
 const BUILDABLE_FILL = ["match", ["coalesce", ["get", "buildable_status"], ""],
   "inside", "#8FBF7F", "partial", "#D9B25E", "outside", "#5c6a75", ["get", "color"]];
 async function loadZones() {
@@ -123,8 +123,9 @@ async function loadZones() {
   const key = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map(v => v.toFixed(3)).join(",");
   if (key === lastZonesKey) return;
   const seq = ++zonesSeq;
+  zonesAbort?.abort(); const stop = zonesAbort = new AbortController();
   try {
-    const d = await api(`what=zones&minlon=${b.getWest().toFixed(5)}&minlat=${b.getSouth().toFixed(5)}&maxlon=${b.getEast().toFixed(5)}&maxlat=${b.getNorth().toFixed(5)}`);
+    const d = await api(`what=zones&minlon=${b.getWest().toFixed(5)}&minlat=${b.getSouth().toFixed(5)}&maxlon=${b.getEast().toFixed(5)}&maxlat=${b.getNorth().toFixed(5)}`, undefined, stop.signal);
     if (seq !== zonesSeq || !zonesOn) return;
     lastZonesKey = key;
     const geo = d && d.type === "FeatureCollection" ? d : { type: "FeatureCollection", features: [] };
@@ -161,7 +162,8 @@ boot = async function (...args) {
   if (first && map) {
     // "Where am I" for site visits (needs the browser's location permission).
     map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showAccuracyCircle: true }));
-    map.on("moveend", () => { if (!zonesOn) return; clearTimeout(zonesTimer); zonesTimer = setTimeout(loadZones, 300); });
+    map.on("moveend", () => { if (!zonesOn) return; clearTimeout(zonesTimer); zonesTimer = setTimeout(() => { if (!map.isMoving()) loadZones(); }, 250); });
+    map.on("movestart", () => { clearTimeout(zonesTimer); zonesAbort?.abort(); });
   }
   return r;
 };

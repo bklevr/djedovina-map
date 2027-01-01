@@ -171,3 +171,5 @@ body:not([data-view=map]) #siteTray{display:none!important}
 /* shown while plots are on their way */
 #plotsNote { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 3; padding: 6px 14px; border-radius: 999px; font-size: 13px; background: rgba(20, 31, 38, .9); color: #E9E0C9; pointer-events: none; }
 #plotsNote[hidden] { display: none; }
+/* people with a case on the plot */
+.ppstat .ppcases{grid-column:1/-1}.ppcase{border-left:3px solid;padding:2px 0 2px 12px;margin:8px 0}.ppcase .muted{font-size:12px}

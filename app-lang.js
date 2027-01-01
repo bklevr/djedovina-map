@@ -634,6 +634,9 @@ History: what happened and what changed|Povijest: što se dogodilo i što se pro
 Nothing recorded yet.|Još ništa nije zabilježeno.
 Land registry|Zemljišna knjiga
 Cadastre last read|Katastar zadnje pročitan
+Registered owner (land registry)|Upisani vlasnik (zemljišna knjiga)
+Listed in the cadastre|Upisan u katastru
+Court and land-registry cases|Sudski i zemljišnoknjižni predmeti
 folio not read yet|uložak još nije pročitan
 none linked|nije povezano
 Register|Registar

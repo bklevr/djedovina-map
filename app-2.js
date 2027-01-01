@@ -215,11 +215,17 @@ async function loadHistory() {
     const { data: d, error } = await SUPA.rpc("prospect_history", { p_id: id });
     if (error) throw new Error(/not approved|permission|JWT/i.test(error.message) ? "log in with your own account to see it" : error.message);
     if (ppCur.id !== id) return; // another card was opened meanwhile
-    st.innerHTML = [["Stage", `${ppCur.stage}. ${STAGE_NAMES[ppCur.stage] || ""}`],
+    const own = reg => (d.owners || []).filter(o => isFolioNo(o.unit_no) === reg), cases = d.cases || [];
+    const names = (l, none) => l.length ? [...new Set(l.map(o => `<b>${esc(o.name)}</b>${o.share && !/^1\/1$/.test(o.share) ? ` · ${esc(o.share)}` : ""}${o.note ? `<br><span class="muted">${esc(o.note)}</span>` : ""}`))].join("<br>") : none;
+    st.innerHTML = [["Registered owner (land registry)", names(own(true), `<span style="color:var(--warn)">folio not read yet</span>`)],
+      ["Listed in the cadastre", names(own(false), `<span class="muted">not read yet</span>`)],
+      ["Stage", `${ppCur.stage}. ${STAGE_NAMES[ppCur.stage] || ""}`],
       ["Parcel", (d.parcels || []).map(p => `${esc(p.parcel_no)}, ${esc(p.ko)}${p.area_m2 ? " · " + fmtN(p.area_m2) + " m²" : ""}${p.buildable ? " · " + esc(BUILD_LABEL[p.buildable] || p.buildable) : ""}`).join("<br>") || "none linked"],
-      ["Land registry", (d.folios || []).filter(f => isFolioNo(f.unit_no)).map(f => `${esc(unitLabel(f.unit_no))}${f.plomba ? ` <span class="chip" style="color:var(--crit)">⚠ open case (plomba)</span>` : ""}${f.read_at ? `<br><span class="muted">read ${esc(f.read_at)}</span>` : ""}${f.note ? `<br><span class="muted">${esc(f.note)}</span>` : ""}`).join("<br>") || `<span style="color:var(--warn)">folio not read yet</span>`],
+      ["Land registry", (d.folios || []).filter(f => isFolioNo(f.unit_no)).map(f => `${esc(unitLabel(f.unit_no))}${f.plomba && !cases.length ? ` <span class="chip" style="color:var(--crit)">⚠ open case (plomba)</span>` : ""}${f.read_at ? `<br><span class="muted">read ${esc(f.read_at)}</span>` : ""}${f.note ? `<br><span class="muted">${esc(f.note)}</span>` : ""}`).join("<br>") || `<span style="color:var(--warn)">folio not read yet</span>`],
       ["Cadastre last read", esc(d.cadastre_read || "not yet")]
-    ].map(([k, v]) => `<div><span class="muted">${k}</span><div>${v}</div></div>`).join("");
+    ].map(([k, v]) => `<div><span class="muted">${k}</span><div>${v}</div></div>`).join("") + (cases.length ? `<div class="ppcases"><span class="muted">Court and land-registry cases</span>` + cases.map(c => {
+      const hr = LANG === "hr", col = c.ours === "other" ? "var(--ink2)" : { granted: "var(--good)", open: "var(--warn)", noted: "var(--warn)", rejected: "var(--ink2)" }[c.state];
+      return `<div class="ppcase" style="border-left-color:${col}">${c.who ? `<b>${esc(c.who)}</b><br>` : ""}${esc(hr ? c.about_hr : c.about)}<br><b style="color:${col}">${esc(hr ? c.status_hr : c.status)}</b><br><span class="muted">${esc(c.case_no)}${c.received ? " · " + esc(c.received) : ""} · ${hr ? "pročitano" : "read"} ${esc(c.read_on)}</span></div>`; }).join("") + `</div>` : "");
     histRows = d.events || []; drawHistory();
   } catch (e) { if (ppCur.id === id) el.innerHTML = `<p class="muted">Could not load the history: ${esc(e.message)}</p>`; }
 }

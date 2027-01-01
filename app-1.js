@@ -1,4 +1,6 @@
 const ENDPOINT = "https://zoojmmcdnyciadzktqnx.supabase.co/functions/v1/map-data";
+// Reading goes through our own address, which saves the browser a permission round trip before every request.
+const READ_ENDPOINT = location.hostname === "app.djedovina.com" ? "/data" : ENDPOINT;
 const LS = "djedovina-map-key";
 let KEY = null; try { KEY = localStorage.getItem(LS); } catch (e) {}
 
@@ -24,7 +26,10 @@ document.getElementById("keyIn").addEventListener("keydown", e => { if (e.key ==
 async function api(qs, key, signal) {
   // Team key travels in a header, never in the URL, so it cannot land in request logs.
   const k = key ?? KEY ?? "";
-  const r = await fetch(`${ENDPOINT}?${qs}`, { headers: authHeaders(k ? { "x-team-key": k } : {}), signal });
+  const opt = { headers: authHeaders(k ? { "x-team-key": k } : {}), signal };
+  let r = null;
+  try { r = await fetch(`${READ_ENDPOINT}?${qs}`, opt); } catch (e) { if (e.name === "AbortError" || READ_ENDPOINT === ENDPOINT) throw e; }
+  if (READ_ENDPOINT !== ENDPOINT && (!r || r.status === 404 || r.status >= 502)) r = await fetch(`${ENDPOINT}?${qs}`, opt); // our own address is down: ask the data service directly
   if (r.status === 401) throw new Error("unauthorized");
   if (!r.ok) throw new Error("server " + r.status);
   return r.json();
@@ -34,7 +39,7 @@ async function tryKey() {
   if (!k) return;
   keyErr.textContent = "checking…";
   try {
-    await api("what=status", k);
+    await api("what=pins", k);
     KEY = k; try { localStorage.setItem(LS, k); } catch (e) {}
     keyErr.textContent = "";
     boot();
@@ -258,28 +263,63 @@ async function boot() {
   });
   map.addControl(new maplibregl.NavigationControl());
   bindDraw();
-  // Plots load only where the map comes to rest: a new movement cancels what was asked for on the way.
-  map.on("movestart", stopLoading);
   map.on("moveend", () => {
     try {
       const c = map.getCenter();
       localStorage.setItem(VIEW_LS, JSON.stringify({ lng: +c.lng.toFixed(5), lat: +c.lat.toFixed(5), zoom: +map.getZoom().toFixed(2) }));
     } catch (e) {}
-    clearTimeout(vpTimer); vpTimer = setTimeout(() => { if (!map.isMoving()) loadViewportParcels(); }, 250); dispatchEvent(new Event("dj-moved"));
+    clearTimeout(vpTimer); vpTimer = setTimeout(() => { if (!map.isMoving()) loadViewportParcels(); }, 200); dispatchEvent(new Event("dj-moved"));
   });
-  map.on("load", loadData);
+  loadViewportParcels(); // at once, together with the rest
+  map.once("style.load", loadData);
+}
+const NO_FEATURES = { type: "FeatureCollection", features: [] };
+function addMapLayers() {
+  map.addSource("parcels", { type: "geojson", data: allParcels });
+  map.addLayer({ id: "parcel-fill", type: "fill", source: "parcels", minzoom: POLY_ZOOM - 0.6,
+    paint: { "fill-color": ["get", "color"], "fill-opacity": 0.42 } });
+  map.addLayer({ id: "parcel-line", type: "line", source: "parcels", minzoom: POLY_ZOOM - 0.6,
+    paint: { "line-color": ["get", "color"], "line-width": 1.2 } });
+  map.addLayer({ id: "parcel-labels", type: "symbol", source: "parcels", minzoom: 16,
+    layout: { "text-field": ["get", "parcel_no"], "text-font": ["Open Sans Semibold"], "text-size": 11,
+              "text-allow-overlap": false, "text-padding": 1 },
+    paint: { "text-color": "#E9E0C9", "text-halo-color": "#141F26", "text-halo-width": 1.3 } });
+  map.addSource("pins", { type: "geojson", data: NO_FEATURES });
+  map.addLayer({ id: "pin-dots", type: "circle", source: "pins",
+    paint: { "circle-radius": 7, "circle-color": "#D6845A", "circle-stroke-color": "#141F26", "circle-stroke-width": 2 } });
+  map.on("click", "pin-dots", e => {
+    const p = e.features[0].properties, o = opsData.find(x => x.id === p.pid && x.name === p.name) || opsData.find(x => x.name === p.name);
+    new maplibregl.Popup({ offset: 10 }).setLngLat(e.features[0].geometry.coordinates).setHTML(
+      `<div class="pinpop"${o ? ` data-click="openProspect(${+o.id})"` : ""}><b>${esc(p.name)}</b><br><span class="muted">Stage ${esc(p.stage)}: ${esc(STAGE_NAMES[p.stage] || "")}</span>` +
+      (p.address && p.address !== p.name ? `<br>${esc(p.address)}` : "") +
+      (o ? `<div class="popact"><button>Open the card</button></div>` : "") + `</div>`).addTo(map);
+  });
+  map.addSource("npins", { type: "geojson", data: NO_FEATURES });
+  map.addLayer({ id: "notice-dots", type: "circle", source: "npins",
+    paint: { "circle-radius": 8, "circle-color": "#7FB4C4", "circle-stroke-color": "#141F26", "circle-stroke-width": 2 } });
+  map.on("click", "notice-dots", e => {
+    const p = e.features[0].properties;
+    const dl = daysLeft(p.expires_at);
+    new maplibregl.Popup().setLngLat(e.lngLat).setHTML(
+      `<b>⚖ ${esc(p.case_no)}</b> — ${p.kind === "probate" ? "heirs sought" : "title correction"}<br>${esc(p.title)}` +
+      `<br><span class="muted">parcel ${esc(p.parcel_no)}</span>` +
+      (dl != null ? `<br><b style="color:${dl <= 10 ? "var(--crit)" : "var(--warn)"}">${dl} days left to respond</b>` : "")).addTo(map);
+  });
+  map.on("click", "parcel-fill", e => { if (!drawMode) openParcelPopup(Object.assign({ __id: e.features[0].id }, e.features[0].properties), e.lngLat); });
+  for (const l of ["parcel-fill", "pin-dots", "notice-dots"]) {
+    map.on("mouseenter", l, () => { if (!drawMode) map.getCanvas().style.cursor = "pointer"; });
+    map.on("mouseleave", l, () => { if (!drawMode) map.getCanvas().style.cursor = ""; });
+  }
+  applyFilters();
 }
 async function loadData() {
   try {
-    const [status, notices, pins, ops, npins] = await Promise.all([
-      api("what=status", KEY), api("what=notices", KEY), api("what=pins", KEY), api("what=ops", KEY), api("what=notice_pins", KEY)
+    if (!map.getSource("parcels")) addMapLayers();
+    const statusSoon = api("what=status", KEY); statusSoon.catch(() => {}); // counts only: nothing waits for it
+    const [notices, pins, ops, npins] = await Promise.all([
+      api("what=notices", KEY), api("what=pins", KEY), api("what=ops", KEY), api("what=notice_pins", KEY)
     ]);
     opsData = ops || [];
-    if (status.notify) notifyPref = status.notify;
-    appConfig = status.config || {};
-    document.getElementById("stats").textContent =
-      `${status.parcels ?? 0} parcels · owners scanned ${status.owners_done ?? 0}/${status.owners_total ?? 0} · ${status.persons ?? 0} people · ${status.changes_7d ?? 0} changes/7d · ${opsData.length} prospects · ${status.notices ?? 0} notices`;
-    if (Array.isArray(status.kos) && status.kos.length) { koNames = status.kos; fillKoSelect(); }
     const pinGeo = { type: "FeatureCollection", features: (pins || []).map(p => ({
       type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] },
       properties: { name: p.name, stage: p.stage, address: p.address || "", pid: p.id ?? null }
@@ -288,55 +328,22 @@ async function loadData() {
       type: "Feature", geometry: { type: "Point", coordinates: [n.lon, n.lat] },
       properties: { case_no: n.case_no || "", kind: n.kind || "", title: n.title || "", expires_at: n.expires_at || "", parcel_no: n.parcel_no || "" }
     })) };
-    if (map.getSource("parcels")) {
-      applyFilters();
-      map.getSource("pins").setData(pinGeo);
-      map.getSource("npins").setData(noticeGeo);
-    } else {
-      map.addSource("parcels", { type: "geojson", data: allParcels });
-      map.addLayer({ id: "parcel-fill", type: "fill", source: "parcels", minzoom: POLY_ZOOM - 0.6,
-        paint: { "fill-color": ["get", "color"], "fill-opacity": 0.42 } });
-      map.addLayer({ id: "parcel-line", type: "line", source: "parcels", minzoom: POLY_ZOOM - 0.6,
-        paint: { "line-color": ["get", "color"], "line-width": 1.2 } });
-      map.addLayer({ id: "parcel-labels", type: "symbol", source: "parcels", minzoom: 16,
-        layout: { "text-field": ["get", "parcel_no"], "text-font": ["Open Sans Semibold"], "text-size": 11,
-                  "text-allow-overlap": false, "text-padding": 1 },
-        paint: { "text-color": "#E9E0C9", "text-halo-color": "#141F26", "text-halo-width": 1.3 } });
-      map.addSource("pins", { type: "geojson", data: pinGeo });
-      map.addLayer({ id: "pin-dots", type: "circle", source: "pins",
-        paint: { "circle-radius": 7, "circle-color": "#D6845A", "circle-stroke-color": "#141F26", "circle-stroke-width": 2 } });
-      map.on("click", "pin-dots", e => {
-        const p = e.features[0].properties, o = opsData.find(x => x.id === p.pid && x.name === p.name) || opsData.find(x => x.name === p.name);
-        new maplibregl.Popup({ offset: 10 }).setLngLat(e.features[0].geometry.coordinates).setHTML(
-          `<div class="pinpop"${o ? ` data-click="openProspect(${+o.id})"` : ""}><b>${esc(p.name)}</b><br><span class="muted">Stage ${esc(p.stage)}: ${esc(STAGE_NAMES[p.stage] || "")}</span>` +
-          (p.address && p.address !== p.name ? `<br>${esc(p.address)}` : "") +
-          (o ? `<div class="popact"><button>Open the card</button></div>` : "") + `</div>`).addTo(map);
-      });
-      map.addSource("npins", { type: "geojson", data: noticeGeo });
-      map.addLayer({ id: "notice-dots", type: "circle", source: "npins",
-        paint: { "circle-radius": 8, "circle-color": "#7FB4C4", "circle-stroke-color": "#141F26", "circle-stroke-width": 2 } });
-      map.on("click", "notice-dots", e => {
-        const p = e.features[0].properties;
-        const dl = daysLeft(p.expires_at);
-        new maplibregl.Popup().setLngLat(e.lngLat).setHTML(
-          `<b>⚖ ${esc(p.case_no)}</b> — ${p.kind === "probate" ? "heirs sought" : "title correction"}<br>${esc(p.title)}` +
-          `<br><span class="muted">parcel ${esc(p.parcel_no)}</span>` +
-          (dl != null ? `<br><b style="color:${dl <= 10 ? "var(--crit)" : "var(--warn)"}">${dl} days left to respond</b>` : "")).addTo(map);
-      });
-      map.on("click", "parcel-fill", e => { if (!drawMode) openParcelPopup(Object.assign({ __id: e.features[0].id }, e.features[0].properties), e.lngLat); });
-      for (const l of ["parcel-fill", "pin-dots", "notice-dots"]) {
-        map.on("mouseenter", l, () => { if (!drawMode) map.getCanvas().style.cursor = "pointer"; });
-        map.on("mouseleave", l, () => { if (!drawMode) map.getCanvas().style.cursor = ""; });
-      }
-      applyFilters();
-    }
+    map.getSource("pins").setData(pinGeo);
+    map.getSource("npins").setData(noticeGeo);
+    markSaved();
     loadDots();
-    lastVpKey = ""; vpForget();
     loadViewportParcels();
     renderNotices(notices);
     loadAlerts();
     if (document.getElementById("opsView").classList.contains("open")) renderOps();
     if (document.getElementById("salesView").classList.contains("open")) renderSales();
+    statusSoon.then(status => {
+      if (status.notify) notifyPref = status.notify;
+      appConfig = status.config || {};
+      document.getElementById("stats").textContent =
+        `${status.parcels ?? 0} parcels · owners scanned ${status.owners_done ?? 0}/${status.owners_total ?? 0} · ${status.persons ?? 0} people · ${status.changes_7d ?? 0} changes/7d · ${opsData.length} prospects · ${status.notices ?? 0} notices`;
+      if (Array.isArray(status.kos) && status.kos.length) { koNames = status.kos; fillKoSelect(); }
+    }).catch(() => {});
   } catch (e) {
     document.getElementById("stats").textContent = "load failed: " + e.message;
   }
@@ -401,11 +408,7 @@ function applyFilters() {
    load); past POLY_ZOOM the full polygons for the visible area are fetched and
    refreshed as the map moves. */
 const POLY_ZOOM = 14.6;
-let vpTimer = null, vpSeq = 0, lastVpKey = "", vpAbort = null;
-function stopLoading() { clearTimeout(vpTimer); if (vpAbort) { vpAbort.abort(); vpAbort = null; } }
-// the last areas stay in memory for ten minutes, so going back to one is instant
-let vpAreas = [];
-const vpForget = () => { vpAreas = []; };
+let vpTimer = null;
 function stageColorExpr() {
   return ["case",
     ["<", ["get", "s"], 0], "#5c6a75",
@@ -431,26 +434,74 @@ async function loadDots() {
     }
   } catch (e) { /* overview is best-effort */ }
 }
+// The map is divided into squares of about 400 m. A square that has been read stays in memory for ten minutes, so a small
+// move asks only for the strip that is new, and going back asks for nothing. There is never more than one request at a time:
+// it is left alone while it brings what the screen needs, and cancelled when the map has come to rest somewhere else.
+const CELL_X = 0.005, CELL_Y = 0.004, CELL_KEEP = 600e3, CELL_MAX = 1200;
+const cells = new Map();
+let vpJob = null, vpShown = "", vpFull = null;
+function forgetPlots() { cells.clear(); vpShown = ""; vpFull = null; vpJob?.stop.abort(); vpJob = null; }
+const cellKeys = (r, grow = 0) => { const k = []; for (let y = r.y0 - grow; y <= r.y1 + grow; y++) for (let x = r.x0 - grow; x <= r.x1 + grow; x++) k.push(x + ":" + y); return k; };
+const inside = (a, b) => a.x0 >= b.x0 && a.y0 >= b.y0 && a.x1 <= b.x1 && a.y1 <= b.y1;
+function viewCells() {
+  const b = map.getBounds(), w = b.getWest(), e = b.getEast(), s = b.getSouth(), n = b.getNorth(), px = (e - w) * 0.05, py = (n - s) * 0.05;
+  return { x0: Math.floor((w - px) / CELL_X), x1: Math.floor((e + px) / CELL_X), y0: Math.floor((s - py) / CELL_Y), y1: Math.floor((n + py) / CELL_Y) };
+}
+function geoBox(g) {
+  let a = 180, b = 90, c = -180, d = -90;
+  const walk = x => { if (typeof x[0] === "number") { if (x[0] < a) a = x[0]; if (x[0] > c) c = x[0]; if (x[1] < b) b = x[1]; if (x[1] > d) d = x[1]; } else for (const y of x) walk(y); };
+  if (g && g.coordinates) walk(g.coordinates);
+  return [a, b, c, d];
+}
+function keepCells(r, feats) {
+  const at = Date.now();
+  for (const k of cellKeys(r)) cells.set(k, { at, f: [] });
+  for (const f of feats) {
+    const [w, s, e, n] = geoBox(f.geometry);
+    for (let y = Math.max(r.y0, Math.floor(s / CELL_Y)); y <= Math.min(r.y1, Math.floor(n / CELL_Y)); y++)
+      for (let x = Math.max(r.x0, Math.floor(w / CELL_X)); x <= Math.min(r.x1, Math.floor(e / CELL_X)); x++) cells.get(x + ":" + y).f.push(f);
+  }
+  while (cells.size > CELL_MAX) cells.delete(cells.keys().next().value); // the oldest goes first
+}
+function showPlots(r) {
+  const have = cellKeys(r, 1).filter(k => cells.has(k)), sig = have.map(k => k + "@" + cells.get(k).at).join();
+  if (!have.length || sig === vpShown) return;
+  const all = new Map();
+  for (const k of have) for (const f of cells.get(k).f) all.set(f.id, f);
+  vpShown = sig; vpFull = null;
+  allParcels = { type: "FeatureCollection", features: [...all.values()] };
+  buildKoOptions(); applyFilters();
+}
+// a new stage or a new property colours the plots that are already here
+function markSaved() {
+  const by = new Map(); for (const o of opsData) for (const p of o.parcels || []) by.set(p.parcel_no + "|" + p.ko, o);
+  const mark = f => { const p = f.properties, o = by.get(p.parcel_no + "|" + p.ko); if ((p.stage ?? null) === (o ? o.stage : null) && (p.prospect ?? null) === (o ? o.name : null)) return 0;
+    if (o) { p.stage = o.stage; p.prospect = o.name; } else { delete p.stage; delete p.prospect; } p.color = stageColor(p.stage); return 1; };
+  let n = 0; for (const c of cells.values()) for (const f of c.f) n += mark(f); for (const f of allParcels.features) n += mark(f);
+  if (n) applyFilters();
+}
+const vpNote = document.createElement("div"); vpNote.id = "plotsNote"; vpNote.hidden = true; vpNote.textContent = "Loading plots…"; document.getElementById("map").after(vpNote);
+let vpNoteTimer = null;
 async function loadViewportParcels() {
   if (!map || map.getZoom() < POLY_ZOOM) return;
-  const b = map.getBounds();
-  const px = (b.getEast() - b.getWest()) * 0.15, py = (b.getNorth() - b.getSouth()) * 0.15;
-  const key = [b.getWest() - px, b.getSouth() - py, b.getEast() + px, b.getNorth() + py].map(v => v.toFixed(3)).join(",");
-  if (key === lastVpKey) return;
-  const seq = ++vpSeq;
-  stopLoading();
-  const kept = vpAreas.find(a => Date.now() - a.at < 600e3 && !a.d.truncated && map.getZoom() - a.z < 0.7 && b.getWest() >= a.box[0] && b.getSouth() >= a.box[1] && b.getEast() <= a.box[2] && b.getNorth() <= a.box[3]);
-  if (kept) { lastVpKey = kept.key; if (allParcels !== kept.d) { allParcels = kept.d; buildKoOptions(); applyFilters(); } return; }
-  const stop = vpAbort = new AbortController();
-  const q = `what=parcels&minlon=${(b.getWest() - px).toFixed(5)}&minlat=${(b.getSouth() - py).toFixed(5)}&maxlon=${(b.getEast() + px).toFixed(5)}&maxlat=${(b.getNorth() + py).toFixed(5)}`;
+  const r = viewCells(), now = Date.now(), z = map.getZoom();
+  showPlots(r);
+  const miss = cellKeys(r).filter(k => !(now - cells.get(k)?.at < CELL_KEEP)).map(k => k.split(":").map(Number));
+  if (!miss.length || (vpFull && inside(r, vpFull.r) && z - vpFull.z < 0.5)) return;
+  const m = { x0: Math.min(...miss.map(c => c[0])), x1: Math.max(...miss.map(c => c[0])), y0: Math.min(...miss.map(c => c[1])), y1: Math.max(...miss.map(c => c[1])) };
+  if (vpJob && inside(m, vpJob.r)) return; // already on its way
+  vpJob?.stop.abort();
+  const job = vpJob = { r: m, stop: new AbortController() };
+  clearTimeout(vpNoteTimer); vpNoteTimer = setTimeout(() => { vpNote.hidden = false; }, 400);
+  const c5 = v => v.toFixed(5);
   try {
-    const d = await api(q, KEY, stop.signal);
-    if (seq !== vpSeq || stop.signal.aborted) return; // the map has moved on
-    lastVpKey = key;
-    vpAreas = [{ key, box: key.split(",").map(Number), z: map.getZoom(), at: Date.now(), d }, ...vpAreas].slice(0, 6);
+    const d = await api(`what=parcels&minlon=${c5(m.x0 * CELL_X)}&minlat=${c5(m.y0 * CELL_Y)}&maxlon=${c5((m.x1 + 1) * CELL_X)}&maxlat=${c5((m.y1 + 1) * CELL_Y)}`, KEY, job.stop.signal);
+    if (vpJob !== job) return; // the map has come to rest somewhere else
     for (const f of d.features) f.properties.color = stageColor(f.properties.stage);
-    allParcels = d;
-    buildKoOptions();
-    applyFilters();
+    if (d.truncated) { vpFull = { r: m, z }; vpShown = ""; allParcels = d; buildKoOptions(); applyFilters(); } // more plots than one answer holds: shown as they are, read again when zooming in
+    else keepCells(m, d.features);
   } catch (e) { /* keep whatever is already loaded */ }
+  if (vpJob !== job) return;
+  vpJob = null; clearTimeout(vpNoteTimer); vpNote.hidden = true;
+  if (map.getZoom() >= POLY_ZOOM && !map.isMoving()) showPlots(viewCells());
 }

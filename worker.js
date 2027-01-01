@@ -47,6 +47,15 @@ function cacheFor(path, v) {
 }
 const notFound = csp => withHeaders(new Response("Not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } }), csp, "no-store");
 
+// The app's reading requests, passed on with the caller's own sign-in and nothing added: the data service decides who may see what.
+const DATA = "https://zoojmmcdnyciadzktqnx.supabase.co/functions/v1/map-data";
+async function readData(req, url) {
+  const h = new Headers({ accept: "application/json" });
+  for (const k of ["authorization", "x-team-key"]) { const v = req.headers.get(k); if (v) h.set(k, v); }
+  const res = await fetch(DATA + url.search, { headers: h, signal: req.signal });
+  return withHeaders(new Response(res.body, { status: res.status, headers: { "content-type": res.headers.get("content-type") || "application/json" } }), APP_CSP, "private, no-store");
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -64,6 +73,7 @@ export default {
     // app host (app.djedovina.com, the workers.dev preview, localhost in development)
     if (url.pathname === "/robots.txt") return withHeaders(new Response("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain; charset=utf-8" } }), APP_CSP, "public, max-age=3600");
     if (url.pathname.startsWith("/landing/")) return notFound(APP_CSP);
+    if (url.pathname === "/data") return readData(req, url);
     const res = await env.ASSETS.fetch(req);
     return withHeaders(res, APP_CSP, res.ok ? cacheFor(url.pathname, url.searchParams.get("v")) : "no-store");
   },

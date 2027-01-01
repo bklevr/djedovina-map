@@ -27,7 +27,7 @@ api = async function (qs, key, signal) {
   for (let i = 1; ; i++) {
     try {
       const d = await apiV20(qs, key, signal);
-      if (what === "zones" && d && d.type === "FeatureCollection") { zonesGeo = d; setTimeout(applyFilters, 0); }
+      if (what === "zones" && d && d.type === "FeatureCollection") { zonesGeo = d; if (allParcels.features.some(f => (f.properties.buildable_status ?? f.properties.buildable) == null)) setTimeout(applyFilters, 0); }
       return d;
     } catch (e) {
       if (e.name === "AbortError") throw e; // stopped on purpose
@@ -86,28 +86,22 @@ loadDots = async function () {
     dotsShown = d;
   } catch (e) { /* the overview is best-effort */ }
 };
-document.getElementById("refreshBtn").onclick = async () => { dotsForce = true; todayAt = 0; await loadData(); toast("Up to date ✓"); };
+document.getElementById("refreshBtn").onclick = async () => { dotsForce = true; todayAt = 0; forgetPlots(); await loadData(); toast("Up to date ✓"); };
 document.getElementById("lockBtn").addEventListener("click", () => {
   try { caches.delete(DOT_STORE); } catch (e) {}
   try { for (const k of Object.keys(localStorage)) if (k.startsWith("dj-")) localStorage.removeItem(k); } catch (e) {}
 });
 // Moving inside an area that is already loaded does not download it again.
 addEventListener("dj-moved", () => { if (dotsWait && map.getZoom() < POLY_ZOOM) loadDots(); });
-let vpLoaded = null;
 const loadViewportV20 = loadViewportParcels;
+let zoneAsked = "";
 loadViewportParcels = async function () {
-  if (!map || map.getZoom() < POLY_ZOOM) return;
-  const b = map.getBounds();
-  if (lastVpKey && vpLoaded && vpLoaded.key === lastVpKey && (vpLoaded.n < 1000 || map.getZoom() - vpLoaded.z < 0.7) &&
-      b.getWest() >= vpLoaded.box[0] && b.getSouth() >= vpLoaded.box[1] && b.getEast() <= vpLoaded.box[2] && b.getNorth() <= vpLoaded.box[3]) return;
-  const z = map.getZoom();
   await loadViewportV20();
   // records without a buildable status are judged against the zones: fetch those once per area
-  if (lastVpKey && allParcels.features.length && !allParcels.features.some(f => f.properties.buildable_status ?? f.properties.buildable)) {
-    const [w, s, e, n] = lastVpKey.split(",");
-    api(`what=zones&minlon=${w}&minlat=${s}&maxlon=${e}&maxlat=${n}`).catch(() => {});
+  if (map && map.getZoom() >= POLY_ZOOM && allParcels.features.length && !allParcels.features.some(f => f.properties.buildable_status ?? f.properties.buildable)) {
+    const r = viewCells(), k = Object.values(r).join(); if (k === zoneAsked) return; zoneAsked = k;
+    api(`what=zones&minlon=${r.x0 * CELL_X}&minlat=${r.y0 * CELL_Y}&maxlon=${(r.x1 + 1) * CELL_X}&maxlat=${(r.y1 + 1) * CELL_Y}`).catch(() => {});
   }
-  if (lastVpKey) vpLoaded = { key: lastVpKey, box: lastVpKey.split(",").map(Number), z, n: allParcels.features.length };
 };
 buildKoOptions = function () {
   const cur = fVal("fKo"), kos = koNames.length ? koNames.slice() : [...new Set(allParcels.features.map(f => f.properties.ko).filter(Boolean))].sort();

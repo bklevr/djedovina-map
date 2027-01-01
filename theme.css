@@ -168,3 +168,6 @@ body:not([data-view=map]) #siteTray{display:none!important}
 .ppstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 18px;margin:12px 0 16px;font-size:14px;line-height:1.45}.ppstat:empty{display:none}.ppstat>div>.muted{font-size:12px}
 .hist{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line)}.hist li{position:relative;padding:0 0 14px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.hist li::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--line)}
 .hist .h-court::before{background:var(--crit)}.hist .h-register::before,.hist .h-change::before{background:var(--warn)}.hist .h-meeting::before,.hist .h-note::before{background:var(--good)}.hist .small{font-size:12.5px}
+/* shown while plots are on their way */
+#plotsNote { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 3; padding: 6px 14px; border-radius: 999px; font-size: 13px; background: rgba(20, 31, 38, .9); color: #E9E0C9; pointer-events: none; }
+#plotsNote[hidden] { display: none; }

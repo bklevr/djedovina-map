@@ -41,7 +41,7 @@ document.getElementById("otpBack").onclick = () => { otpForm.hidden = true; mlFo
 async function enterWithSession(session) {
   if (!session) return false;
   AUTH_TOKEN = session.access_token;
-  try { await api("what=status", ""); KEY = ""; keyErr.textContent = ""; boot(); return true; }
+  try { await api("what=pins", ""); KEY = ""; keyErr.textContent = ""; boot(); return true; }
   catch (e) {
     keyErr.textContent = (session.user?.email || "This account") + " is signed in but not on the team list.";
     return false;
@@ -119,13 +119,14 @@ const BUILDABLE_FILL = ["match", ["coalesce", ["get", "buildable_status"], ""],
 async function loadZones() {
   if (!map || !zonesOn) return;
   if (map.getZoom() < ZONES_MIN_ZOOM) { if (map.getSource("zones")) map.getSource("zones").setData({ type: "FeatureCollection", features: [] }); lastZonesKey = ""; return; }
-  const b = map.getBounds();
-  const key = [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map(v => v.toFixed(3)).join(",");
-  if (key === lastZonesKey) return;
+  const v = map.getBounds(), dx = (v.getEast() - v.getWest()) * 0.25, dy = (v.getNorth() - v.getSouth()) * 0.25, z = map.getZoom();
+  const within = q => q && v.getWest() >= q[0] && v.getSouth() >= q[1] && v.getEast() <= q[2] && v.getNorth() <= q[3] && z - q[4] < 2;
+  if (within(lastZonesKey) || within(zonesAbort?.box)) return; // here already, or on its way
+  const key = [v.getWest() - dx, v.getSouth() - dy, v.getEast() + dx, v.getNorth() + dy, z];
   const seq = ++zonesSeq;
-  zonesAbort?.abort(); const stop = zonesAbort = new AbortController();
+  zonesAbort?.abort(); const stop = zonesAbort = new AbortController(); stop.box = key;
   try {
-    const d = await api(`what=zones&minlon=${b.getWest().toFixed(5)}&minlat=${b.getSouth().toFixed(5)}&maxlon=${b.getEast().toFixed(5)}&maxlat=${b.getNorth().toFixed(5)}`, undefined, stop.signal);
+    const d = await api(`what=zones&minlon=${key[0].toFixed(5)}&minlat=${key[1].toFixed(5)}&maxlon=${key[2].toFixed(5)}&maxlat=${key[3].toFixed(5)}`, undefined, stop.signal);
     if (seq !== zonesSeq || !zonesOn) return;
     lastZonesKey = key;
     const geo = d && d.type === "FeatureCollection" ? d : { type: "FeatureCollection", features: [] };
@@ -137,6 +138,7 @@ async function loadZones() {
       map.addLayer({ id: "zones-line", type: "line", source: "zones", paint: { "line-color": "#E9E0C9", "line-width": 1.4, "line-dasharray": [3, 2] } });
     }
   } catch (e) { /* overlay is best-effort */ }
+  if (zonesAbort === stop) zonesAbort = null;
 }
 function setZones(on) {
   zonesOn = on;
@@ -163,7 +165,6 @@ boot = async function (...args) {
     // "Where am I" for site visits (needs the browser's location permission).
     map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showAccuracyCircle: true }));
     map.on("moveend", () => { if (!zonesOn) return; clearTimeout(zonesTimer); zonesTimer = setTimeout(() => { if (!map.isMoving()) loadZones(); }, 250); });
-    map.on("movestart", () => { clearTimeout(zonesTimer); zonesAbort?.abort(); });
   }
   return r;
 };

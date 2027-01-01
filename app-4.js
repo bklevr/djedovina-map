@@ -314,7 +314,7 @@ setInterval(() => { if (booted) loadAlerts(); }, 90000);
     }
   } catch (e) {}
   if (KEY) {
-    try { await api("what=status", KEY); boot(); return; } catch (e) { /* fall through to sign-in */ }
+    try { await api("what=pins", KEY); boot(); return; } catch (e) { /* fall through to sign-in */ }
   }
   try {
     const { data } = SUPA ? await SUPA.auth.getSession() : { data: null };

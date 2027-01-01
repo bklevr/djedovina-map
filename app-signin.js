@@ -15,7 +15,7 @@ enterWithSession = async function (session) {
   AUTH_TOKEN = session.access_token;
   const who = session.user?.email || "This account";
   try {
-    await api("what=status", "");
+    await api("what=pins", "");
     KEY = ""; keyErr.textContent = "";
     try { localStorage.setItem(MAIL_LS, session.user?.email || ""); } catch (e) {}
     boot();

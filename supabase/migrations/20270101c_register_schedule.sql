@@ -1,2 +1,4 @@
--- Djedovina · starts the land registry reader, 06:15 and 15:15 in winter, an hour later in summer. Run only after the function register-watch is deployed.
-select cron.schedule('register-watch-twice-daily', '15 5,14 * * *', 'select private.register_run()');
+-- Djedovina · the timetable of the land registry reader. NOT RUN.
+-- On 1 Jan 2027 the public land registry answered this server with 403 (refused), the older owner reader too.
+-- We do not disguise the reader or go around that. Run this only when the register allows us to read.
+-- select cron.schedule('register-watch-twice-daily', '15 5,14 * * *', 'select private.register_run()');

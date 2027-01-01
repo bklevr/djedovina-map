@@ -19,7 +19,7 @@ begin
     return jsonb_build_object('prospect_id', v_id, 'linked_parcel', v_pno, 'existed', true);
   end if;
   insert into public.prospect (name, stage, lat, lon, address) values (left(p_label, 200), 1, p_lat, p_lon, p_label) returning id into v_id;
-  if v_pid is null then
+  if m is null then -- an address or a pin: the plot under it. A named plot we do not know stays a pin, never its neighbour
     select p.id, p.parcel_no into v_pid, v_pno from public.parcel p where p.geom is not null and public.st_contains(p.geom, pt) limit 1;
   end if;
   if v_pid is not null then insert into public.prospect_parcel (prospect_id, parcel_id) values (v_id, v_pid) on conflict do nothing; end if;

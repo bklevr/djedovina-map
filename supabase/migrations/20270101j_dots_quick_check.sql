@@ -14,6 +14,6 @@ begin
 end $$;
 revoke execute on function public.map_parcel_dots(), private.dots_sig() from public, anon, authenticated;
 grant execute on function public.map_parcel_dots() to service_role;
-update private.dots_copy set sig = private.dots_sig();
+update private.dots_copy set sig = private.dots_sig() where one;
 -- after the weekly tidy the table is vacuumed, so that the indexes can answer alone
 select cron.schedule('parcel-vacuum-weekly', '35 3 * * 0', 'vacuum (analyze) public.parcel');

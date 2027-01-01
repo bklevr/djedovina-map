@@ -61,7 +61,7 @@ window.djAdd = async function (label, lat, lon, btn) {
   if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
   try {
     const r = await api(`what=add_prospect&label=${encodeURIComponent(label)}&lat=${lat}&lon=${lon}`, KEY);
-    if (btn) btn.textContent = r.linked_parcel ? `Saved — linked to parcel ${r.linked_parcel} ✓` : "Saved as pin ✓";
+    if (btn) btn.textContent = r.existed ? "Already saved ✓" : r.linked_parcel ? `Saved — linked to parcel ${r.linked_parcel} ✓` : "Saved as pin ✓";
     loadData();
   } catch (e) {
     if (btn) { btn.disabled = false; btn.textContent = "Failed — try again (" + e.message + ")"; }

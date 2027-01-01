@@ -5,7 +5,7 @@ create or replace function public.add_prospect_at(p_label text, p_lat numeric, p
 language plpgsql security definer set search_path = '' as $$
 declare
   v_id bigint; v_pid bigint; v_pno text; m text[] := regexp_match(p_label, '^Parcel (\*?[0-9]+(?:/[0-9]+)?), (.+)$');
-  pt extensions.geometry := extensions.st_transform(extensions.st_setsrid(extensions.st_makepoint(p_lon::float8, p_lat::float8), 4326), 3765);
+  pt public.geometry := public.st_transform(public.st_setsrid(public.st_makepoint(p_lon::float8, p_lat::float8), 4326), 3765);
 begin
   perform pg_advisory_xact_lock(hashtext('add_prospect:' || p_label)); -- two presses at once wait for each other
   if m is not null then -- the label names the plot: take exactly that one
@@ -20,7 +20,7 @@ begin
   end if;
   insert into public.prospect (name, stage, lat, lon, address) values (left(p_label, 200), 1, p_lat, p_lon, p_label) returning id into v_id;
   if v_pid is null then
-    select p.id, p.parcel_no into v_pid, v_pno from public.parcel p where p.geom is not null and extensions.st_contains(p.geom, pt) limit 1;
+    select p.id, p.parcel_no into v_pid, v_pno from public.parcel p where p.geom is not null and public.st_contains(p.geom, pt) limit 1;
   end if;
   if v_pid is not null then insert into public.prospect_parcel (prospect_id, parcel_id) values (v_id, v_pid) on conflict do nothing; end if;
   insert into public.journal (prospect_id, text) values (v_id, 'Added from the map search: ' || p_label || ' — Djedovina map app, ' || to_char(now() at time zone 'Europe/Zagreb', 'DD Mon YYYY HH24:MI'));

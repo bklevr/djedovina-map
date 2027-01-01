@@ -71,8 +71,10 @@ async function dotsFetch() {
   return d;
 }
 let apiForDots = () => api("what=parcel_dots", KEY);
-let dotsShown = null;
+let dotsShown = null, dotsWait = false;
 loadDots = async function () {
+  if (map && map.getZoom() >= POLY_ZOOM) { dotsWait = true; return; } // not visible here: fetched when zooming out
+  dotsWait = false;
   try {
     const d = await dotsFetch();
     if (d === dotsShown && map.getSource("dotsrc")) return;
@@ -89,6 +91,7 @@ document.getElementById("lockBtn").addEventListener("click", () => {
   try { for (const k of Object.keys(localStorage)) if (k.startsWith("dj-")) localStorage.removeItem(k); } catch (e) {}
 });
 // Moving inside an area that is already loaded does not download it again.
+addEventListener("dj-moved", () => { if (dotsWait && map.getZoom() < POLY_ZOOM) loadDots(); });
 let vpLoaded = null;
 const loadViewportV20 = loadViewportParcels;
 loadViewportParcels = async function () {

@@ -147,17 +147,30 @@ async function lSetMap(on) {
 function lPopup(id) {
   const x = lById(id); if (!x) return;
   document.querySelectorAll(".maplibregl-popup").forEach(p => p.remove());
-  new maplibregl.Popup({ maxWidth: "300px" }).setLngLat([x.lng, x.lat]).setHTML(`<div class="lpop">${x.img ? `<img src="${lUrl(x.img)}" alt="" referrerpolicy="no-referrer">` : ""}<div class="lprice">${lPrice(x)}</div>${lDrop(x)}<div>${esc(lFacts(x))}</div><div class="muted">${esc(lWhere(x))}</div><div>${lLinks(x)}</div>` +
-    `<div class="muted small">${x.exact ? "Pin placed by the advertiser: it can be off by a few houses." : x.at ? "Approximate: this is the building's address. The exact plot is not confirmed." : x.placed ? "Approximate: the advertiser placed this pin without a street number. It can be several hundred metres off." : "The advert gives only the area, not the address."}</div>` +
+  lMark(x, new maplibregl.Popup({ maxWidth: "300px", anchor: "bottom", offset: 20 })).setLngLat([x.lng, x.lat]).setHTML(`<div class="lpop">${x.img ? `<img src="${lUrl(x.img)}" alt="" referrerpolicy="no-referrer">` : ""}<div class="lprice">${lPrice(x)}</div>${lDrop(x)}<div>${esc(lFacts(x))}</div><div class="muted">${esc(lWhere(x))}</div><div>${lLinks(x)}</div>` +
+    `<div class="muted small">${x.exact ? "Pin placed by the advertiser: it can be off by a few houses." : x.at ? "Approximate: this is the building's address. The exact plot is not confirmed." : x.placed ? "Approximate: the advertiser placed this pin without a street number. It can be several hundred metres off." : "The advert gives only the area, not the address. The ring marks the middle of the area, not the property."}</div>` +
     lSame(x) +
     (x.exact ? `<div class="popact"><button data-l="parcel" data-id="${esc(id)}">Plot under this pin</button>${x.kind === "land" ? `<button data-l="site" data-id="${esc(id)}">Test as a site</button>` : ""}</div><div id="lPar"></div>` : "") + `</div>`).addTo(map);
+}
+// a ring on the map shows which point the open card belongs to
+function lMark(x, pop) {
+  const geo = { type: "Feature", geometry: { type: "Point", coordinates: [x.lng, x.lat] }, properties: {} };
+  const draw = () => {
+    if (!map.getSource("list-sel")) {
+      map.addSource("list-sel", { type: "geojson", data: geo });
+      map.addLayer({ id: "list-sel", type: "circle", source: "list-sel", paint: { "circle-radius": 15, "circle-color": "#D6845A", "circle-opacity": 0.35, "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 3 } });
+    } else map.getSource("list-sel").setData(geo);
+  };
+  if (map.getLayer("parcel-fill")) draw(); else map.once("idle", () => { if (pop.isOpen()) draw(); });
+  pop.on("close", () => { if (map.getSource("list-sel") && !document.querySelector(".lpop")) map.getSource("list-sel").setData({ type: "FeatureCollection", features: [] }); });
+  return pop;
 }
 // several adverts can share one point: step through them, because only the top marker can be pressed
 function lSame(x) {
   const all = lFiltered().filter(y => y.lat === x.lat && y.lng === x.lng), i = all.indexOf(x);
   return all.length < 2 || i < 0 ? "" : `<div class="popact"><button data-l="next" data-id="${esc(all[(i + 1) % all.length].id)}">Next here (${i + 1} of ${all.length})</button></div>`;
 }
-async function lShowOnMap(id) { const x = lById(id); setView("map"); await lSetMap(true); map.flyTo({ center: [x.lng, x.lat], zoom: x.exact ? 17 : x.at || x.placed ? 16 : 14.8, offset: [0, Math.min(190, map.getContainer().clientHeight / 4)] }); lPopup(id); }
+async function lShowOnMap(id) { const x = lById(id); setView("map"); await lSetMap(true); map.flyTo({ center: [x.lng, x.lat], zoom: x.exact ? 18 : x.at || x.placed ? 17 : 16, offset: [0, Math.min(190, map.getContainer().clientHeight / 4)] }); lPopup(id); }
 async function lParcel(id, btn) {
   const x = lById(id), out = document.getElementById("lPar"); btn.disabled = true; out.textContent = "Looking up the plot…";
   try {

@@ -69,12 +69,15 @@ document.getElementById("gGo").onclick = async () => {
 };
 
 let map, booted = false, searchMarker = null, satOn = false;
+try { satOn = localStorage.getItem("dj-sat") === "1"; } catch (e) {}
+if (satOn) document.getElementById("baseBtn").textContent = "Streets";
 let allParcels = { type: "FeatureCollection", features: [] };
 let opsData = [];
 let appConfig = {};
 document.getElementById("baseBtn").onclick = function () {
   if (!map) return;
   satOn = !satOn;
+  try { localStorage.setItem("dj-sat", satOn ? "1" : "0"); } catch (e) {} // the choice stays for the next visit
   map.setLayoutProperty("esri", "visibility", satOn ? "visible" : "none");
   map.setLayoutProperty("osm", "visibility", satOn ? "none" : "visible");
   this.textContent = satOn ? "Streets" : "Satellite";
@@ -245,8 +248,8 @@ async function boot() {
         esri: { type: "raster", tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" }
       },
       layers: [
-        { id: "osm", type: "raster", source: "osm" },
-        { id: "esri", type: "raster", source: "esri", layout: { visibility: "none" } }
+        { id: "osm", type: "raster", source: "osm", layout: { visibility: satOn ? "none" : "visible" } },
+        { id: "esri", type: "raster", source: "esri", layout: { visibility: satOn ? "visible" : "none" } }
       ]
     },
     center: (savedView && isFinite(savedView.lng) && isFinite(savedView.lat)) ? [savedView.lng, savedView.lat] : [16.524, 43.557],
@@ -259,7 +262,7 @@ async function boot() {
       const c = map.getCenter();
       localStorage.setItem(VIEW_LS, JSON.stringify({ lng: +c.lng.toFixed(5), lat: +c.lat.toFixed(5), zoom: +map.getZoom().toFixed(2) }));
     } catch (e) {}
-    clearTimeout(vpTimer); vpTimer = setTimeout(loadViewportParcels, 300);
+    clearTimeout(vpTimer); vpTimer = setTimeout(loadViewportParcels, 300); dispatchEvent(new Event("dj-moved"));
   });
   map.on("load", loadData);
 }
@@ -276,7 +279,7 @@ async function loadData() {
     if (Array.isArray(status.kos) && status.kos.length) { koNames = status.kos; fillKoSelect(); }
     const pinGeo = { type: "FeatureCollection", features: (pins || []).map(p => ({
       type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] },
-      properties: { name: p.name, stage: p.stage, address: p.address || "" }
+      properties: { name: p.name, stage: p.stage, address: p.address || "", pid: p.id ?? null }
     })) };
     const noticeGeo = { type: "FeatureCollection", features: (npins || []).map(n => ({
       type: "Feature", geometry: { type: "Point", coordinates: [n.lon, n.lat] },
@@ -300,10 +303,11 @@ async function loadData() {
       map.addLayer({ id: "pin-dots", type: "circle", source: "pins",
         paint: { "circle-radius": 7, "circle-color": "#D6845A", "circle-stroke-color": "#141F26", "circle-stroke-width": 2 } });
       map.on("click", "pin-dots", e => {
-        const p = e.features[0].properties;
-        new maplibregl.Popup().setLngLat(e.lngLat).setHTML(
-          `<b>${esc(p.name)}</b><br><span class="muted">Saved pin · stage ${esc(p.stage)}</span>` +
-          (p.address ? `<br>${esc(p.address)}` : "")).addTo(map);
+        const p = e.features[0].properties, o = opsData.find(x => x.id === p.pid && x.name === p.name) || opsData.find(x => x.name === p.name);
+        new maplibregl.Popup({ offset: 10 }).setLngLat(e.features[0].geometry.coordinates).setHTML(
+          `<div class="pinpop"${o ? ` data-click="openProspect(${+o.id})"` : ""}><b>${esc(p.name)}</b><br><span class="muted">Stage ${esc(p.stage)}: ${esc(STAGE_NAMES[p.stage] || "")}</span>` +
+          (p.address && p.address !== p.name ? `<br>${esc(p.address)}` : "") +
+          (o ? `<div class="popact"><button>Open the card</button></div>` : "") + `</div>`).addTo(map);
       });
       map.addSource("npins", { type: "geojson", data: noticeGeo });
       map.addLayer({ id: "notice-dots", type: "circle", source: "npins",

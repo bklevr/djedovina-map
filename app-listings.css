@@ -62,4 +62,5 @@
 body.pricing #legend{display:none!important}
 #prOff[hidden]{display:none}
 @media (max-width:900px){.lpr button,.lpr button:hover{grid-template-columns:112px 1fr 62px;gap:10px;padding:11px 12px}}
-@media (max-width:900px){#mapwrap:has(.maplibregl-popup) #maptools{display:none}#prOff{top:auto;bottom:52px;left:50%}#prOff button{padding:8px 10px;margin-left:4px}}
+@media (max-width:900px){#mapwrap:has(.maplibregl-popup) #maptools button:not(#baseBtn),body:has(#mapwrap .maplibregl-popup) #legend{display:none!important}#prOff{top:auto;bottom:52px;left:50%}#prOff button{padding:8px 10px;margin-left:4px}}
+.pinpop[data-click]{cursor:pointer}

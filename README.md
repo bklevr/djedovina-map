@@ -7,7 +7,7 @@ Every commit to `main` is built and published by Cloudflare Workers Builds (`npm
 | File | What it holds |
 |---|---|
 | `worker.js`, `wrangler.jsonc` | addresses, security headers, files that are never served |
-| `build.mjs` | copies the two browser libraries into `vendor/` and stops if a hash differs |
+| `build.mjs` | copies the two browser libraries into `vendor/` and stops if a hash differs; puts each script's fingerprint in `index.html`, so live `index.html` differs from this one |
 | `index.html` | screens and styles |
 | `app-1.js` | client configuration, map, parcel loading (unchanged since v19) |
 | `app-plus.js` | email sign-in, safe button handler, buildable overlay |

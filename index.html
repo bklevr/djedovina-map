@@ -8,6 +8,7 @@
 <title>Djedovina — Karta</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://zoojmmcdnyciadzktqnx.supabase.co" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2F6B4F">
 <link href="vendor/maplibre-gl-4.7.1.css" rel="stylesheet" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V">
@@ -528,7 +529,12 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
     <button id="ppBack" style="margin-bottom:10px">← Back to Operations</button>
     <button id="ppPrint" style="margin-bottom:10px;margin-left:6px" title="A printable one-page dossier for a family visit: parcels, folios, holders, heirs">Print dossier</button>
     <h2 id="ppTitle"></h2>
+    <div class="ppstat" id="ppStatus"></div>
     <div id="ppGrid">
+      <div class="card" style="grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px">
+        <h3 style="font-size:14px;margin-bottom:8px">History: what happened and what changed <span class="muted" id="ppHistN"></span></h3>
+        <div id="ppHist"></div>
+      </div>
       <div class="card" style="grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px">
         <h3 style="font-size:14px;margin-bottom:8px">Share ledger — who owns what <span class="muted" id="ppLedN"></span></h3>
         <div id="ppLedger"></div>

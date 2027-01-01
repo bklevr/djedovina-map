@@ -627,7 +627,16 @@ Make it a prospect|Napravi predmet
 Make it a prospect anyway|Ipak napravi predmet
 Open the prospect|Otvori predmet
 Pin placed by the advertiser: it can be off by a few houses.|Točku je postavio oglašivač: može odstupati za nekoliko kuća.
-The advert gives only the area, not the address.|Oglas navodi samo područje, ne adresu.
+The advert gives only the area, not the address. The ring marks the middle of the area, not the property.|Oglas navodi samo područje, ne adresu. Krug označava sredinu područja, ne nekretninu.
+Open the card|Otvori karticu
+History: what happened and what changed|Povijest: što se dogodilo i što se promijenilo
+Nothing recorded yet.|Još ništa nije zabilježeno.
+Land registry|Zemljišna knjiga
+Cadastre last read|Katastar zadnje pročitan
+folio not read yet|uložak još nije pročitan
+none linked|nije povezano
+Register|Registar
+Changed|Promjena
 Approximate: this is the building's address. The exact plot is not confirmed.|Približno: ovo je adresa zgrade. Točna čestica nije potvrđena.
 Approximate: the advertiser placed this pin without a street number. It can be several hundred metres off.|Približno: oglašivač je postavio točku bez kućnog broja. Može odstupati nekoliko stotina metara.
 Next here (# of #)|Sljedeći ovdje (# od #)

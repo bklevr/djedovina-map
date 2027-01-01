@@ -34,6 +34,7 @@ function renderNotices(notices) {
 }
 
 /* ---------- parcel popup / add ---------- */
+const prospectBtn = name => { const o = opsData.find(x => x.name === name); return o ? `<div class="popact"><button data-click="openProspect(${+o.id})">Open the card</button></div>` : ""; };
 function openParcelPopup(p, lngLat) {
   const g = `https://www.google.com/maps?q=${p.lat},${p.lon}`;
   const sv = `https://www.google.com/maps?layer=c&cbll=${p.lat},${p.lon}`;
@@ -45,7 +46,7 @@ function openParcelPopup(p, lngLat) {
     `<b>Parcel ${esc(p.parcel_no)}</b> — ${esc(p.ko || "")}<br>` +
     `${p.area_m2 ? fmtN(p.area_m2) + " m²" : ""}` +
     `${p.score != null ? ` · score <b>${p.score}</b>` : ""}${p.frag > 1 ? ` · family of ${p.frag} split parcels` : ""}` +
-    `${hasProspect ? "<br>Prospect: <b>" + esc(p.prospect) + "</b> (stage " + p.stage + ")" : "<br><span class='muted'>Not researched yet</span>"}` +
+    `${hasProspect ? "<br>Prospect: <b>" + esc(p.prospect) + "</b> (stage " + p.stage + ")" + prospectBtn(p.prospect) : "<br><span class='muted'>Not researched yet</span>"}` +
     `<br>Owners recorded: ${p.owners_known ?? 0}${p.zoning ? " · zoning: " + esc(p.zoning) : ""}${p.read ? " · <span style='color:var(--good)'>extract read ✓</span>" : ""}` +
     (bs && BUILD_LABEL[bs] ? `<br><b style="color:${BUILD_COLOR[bs]}">⌂ ${BUILD_LABEL[bs]}</b>` : "") +
     svEmbed +
@@ -196,10 +197,41 @@ window.openProspect = function (id) {
   document.getElementById("hMsg").textContent = "";
   document.getElementById("docMsg").textContent = "";
   document.getElementById("lhMsg").textContent = "";
-  loadLedger(); loadHeirs(); loadDocs();
+  loadLedger(); loadHeirs(); loadDocs(); loadHistory();
   if (window.loadProspectCrm) loadProspectCrm();
 };
 document.getElementById("ppBack").onclick = () => setView("ops");
+
+/* ---------- status and history of one property ----------
+   Everything the database holds about it in one dated list: what we wrote, what the registers changed
+   (old and new value), court notices, meetings and documents. Nothing in the list is ever overwritten. */
+const HIST_KIND = { note: "Note", register: "Register", change: "Changed", court: "Court", meeting: "Meeting", document: "Document", read: "Read" };
+let histRows = [], histAll = false;
+async function loadHistory() {
+  const st = document.getElementById("ppStatus"), el = document.getElementById("ppHist"), id = ppCur.id;
+  st.innerHTML = ""; histRows = []; histAll = false; document.getElementById("ppHistN").textContent = "";
+  el.innerHTML = `<p class="muted">Loading…</p>`;
+  try {
+    const { data: d, error } = await SUPA.rpc("prospect_history", { p_id: id });
+    if (error) throw new Error(/not approved|permission|JWT/i.test(error.message) ? "log in with your own account to see it" : error.message);
+    if (ppCur.id !== id) return; // another card was opened meanwhile
+    st.innerHTML = [["Stage", `${ppCur.stage}. ${STAGE_NAMES[ppCur.stage] || ""}`],
+      ["Parcel", (d.parcels || []).map(p => `${esc(p.parcel_no)}, ${esc(p.ko)}${p.area_m2 ? " · " + fmtN(p.area_m2) + " m²" : ""}${p.buildable ? " · " + esc(BUILD_LABEL[p.buildable] || p.buildable) : ""}`).join("<br>") || "none linked"],
+      ["Land registry", (d.folios || []).filter(f => isFolioNo(f.unit_no)).map(f => `${esc(unitLabel(f.unit_no))}${f.plomba ? ` <span class="chip" style="color:var(--crit)">⚠ open case (plomba)</span>` : ""}${f.read_at ? `<br><span class="muted">read ${esc(f.read_at)}</span>` : ""}${f.note ? `<br><span class="muted">${esc(f.note)}</span>` : ""}`).join("<br>") || `<span style="color:var(--warn)">folio not read yet</span>`],
+      ["Cadastre last read", esc(d.cadastre_read || "not yet")]
+    ].map(([k, v]) => `<div><span class="muted">${k}</span><div>${v}</div></div>`).join("");
+    histRows = d.events || []; drawHistory();
+  } catch (e) { if (ppCur.id === id) el.innerHTML = `<p class="muted">Could not load the history: ${esc(e.message)}</p>`; }
+}
+function drawHistory() {
+  const rows = histAll ? histRows : histRows.slice(0, 12);
+  document.getElementById("ppHistN").textContent = histRows.length ? `(${histRows.length})` : "";
+  document.getElementById("ppHist").innerHTML = rows.length ? `<ol class="hist">` + rows.map(r => `<li class="h-${esc(r.kind)}"><span class="when muted">${esc(r.day)}</span> <span class="chip">${HIST_KIND[r.kind] || esc(r.kind)}</span><div>${esc(r.title)}</div>` +
+    (r.changes || []).map(c => `<div class="small">${esc(c.field)}: <span class="drem">${esc(c.old ?? "empty")}</span> → <b>${esc(c.new ?? "empty")}</b></div>`).join("") +
+    (r.recorded && r.recorded !== r.day ? `<div class="muted small">recorded ${esc(r.recorded)}</div>` : "") + `</li>`).join("") + `</ol>` +
+    (histRows.length > rows.length ? `<button id="ppHistAll">Show all ${histRows.length}</button>` : "") : `<p class="muted">Nothing recorded yet.</p>`;
+  const b = document.getElementById("ppHistAll"); if (b) b.onclick = () => { histAll = true; drawHistory(); };
+}
 
 /* ---------- share ledger: per-folio ownership, completeness, person matching ---------- */
 const PERSON_STATUSES = ["unknown", "tracing", "located", "contacted", "responded", "agreed", "declined", "deceased"];

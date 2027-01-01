@@ -21,3 +21,8 @@ for (const [src, dst, want] of files) {
   writeFileSync(dst, buf);
   console.log(`${dst} ${buf.length} bytes${want ? " sha384 ok" : ""}`);
 }
+
+// Every own script and style gets its content's fingerprint as ?v=, so the browser can keep it for a year
+// and still fetch a changed file at once. Nobody has to raise a number by hand.
+writeFileSync("index.html", html.replace(/((?:src|href)=")((?:app-[\w-]+|theme)\.(?:js|css))\?v=[\w]+"/g, (m, a, f) =>
+  `${a}${f}?v=${createHash("sha256").update(readFileSync(f)).digest("hex").slice(0, 10)}"`));

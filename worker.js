@@ -39,7 +39,8 @@ function withHeaders(res, csp, cache) {
   if (cache) h.set("cache-control", cache);
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
 }
-function cacheFor(path) {
+function cacheFor(path, v) {
+  if (v && /^[0-9a-f]{10}$/.test(v) && /\.(js|css)$/.test(path)) return "public, max-age=31536000, immutable"; // build.mjs puts the fingerprint in the address
   if (path.startsWith("/vendor/")) return "public, max-age=31536000, immutable"; // file names carry the version
   if (/\.(js|css|svg|webmanifest)$/.test(path)) return "public, max-age=300, must-revalidate";
   return "no-cache"; // HTML: always check for a new release
@@ -64,6 +65,6 @@ export default {
     if (url.pathname === "/robots.txt") return withHeaders(new Response("User-agent: *\nDisallow: /\n", { headers: { "content-type": "text/plain; charset=utf-8" } }), APP_CSP, "public, max-age=3600");
     if (url.pathname.startsWith("/landing/")) return notFound(APP_CSP);
     const res = await env.ASSETS.fetch(req);
-    return withHeaders(res, APP_CSP, res.ok ? cacheFor(url.pathname === "/" ? "/" : url.pathname) : "no-store");
+    return withHeaders(res, APP_CSP, res.ok ? cacheFor(url.pathname, url.searchParams.get("v")) : "no-store");
   },
 };

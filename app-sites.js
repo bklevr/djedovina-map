@@ -2,12 +2,59 @@
    Pick parcels on the map; the tray shows whether they touch, how much is buildable, and what the
    land can be worth. Drafts are shared with the team, with a copy on this device; without an account
    (team key only) or a connection they stay on this device until the next sign-in. */
-let siteOn = false, site = [], siteName = "";
+let siteOn = false, site = [], siteName = "", siteStage = "", siteSavedAs = "";
 const SITE_LS = "dj-sites", siteBtn = document.getElementById("siteBtn");
 const siteStore = () => { try { return JSON.parse(localStorage.getItem(SITE_LS) || "{}"); } catch (e) { return {}; } };
-const sitePut = o => { try { localStorage.setItem(SITE_LS, JSON.stringify(o)); return true; } catch (e) { return false; } };
+const sitePut = o => { try { localStorage.setItem(SITE_LS, JSON.stringify(o)); drawBuildings(); return true; } catch (e) { return false; } };
 const slim = f => ({ id: f.id, no: f.properties.parcel_no, ko: f.properties.ko || "", m2: +f.properties.area_m2 || 0, b: f.properties.buildable_status || buildableOf(f),
   owners: f.properties.owners_known ?? 0, prospect: f.properties.prospect && f.properties.prospect !== "null" ? f.properties.prospect : null, g: f.geometry });
+
+/* ---------- buildings on the map ----------
+   A saved site with a stage is a building: coloured on the map and found with Filters, Building stage.
+   The stage and its dated history are kept inside the shared draft. */
+const B_STAGES = { planned: ["Planned", "#9B7BD8"], permit: ["Permit applied for", "#F0C674"], presale: ["Pre-sale open", "#4FA8E0"], works: ["Under construction", "#E8763F"], finished: ["Finished", "#3F9B62"] };
+const stageOf = d => B_STAGES[d?.stage] ? d.stage : "";
+const stageOptions = now => `<option value="">Not a building</option>` + Object.entries(B_STAGES).map(([k, [l]]) => `<option value="${k}"${k === now ? " selected" : ""}>${l}</option>`).join("");
+const stageLog = (was, stage) => { const log = Array.isArray(was?.log) ? was.log.slice(-49) : []; if (stageOf(was) !== stage) log.push({ at: new Date().toISOString(), stage, by: siteMail() }); return log; };
+const bounds = ps => ps.map(p => boxOf(p.g)).reduce((a, c) => [Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[2], c[2]), Math.max(a[3], c[3])]);
+function buildings() {
+  const want = document.getElementById("fBst").value;
+  return want === "hide" ? [] : Object.entries(siteStore()).filter(([, d]) => stageOf(d) && d.parcels?.length && (!want || d.stage === want));
+}
+function drawBuildings() {
+  if (typeof map === "undefined" || !map || !map.getLayer("parcel-fill")) return;
+  const list = buildings(), F = (geometry, n, d) => ({ type: "Feature", geometry, properties: { n, c: B_STAGES[d.stage][1] } });
+  const area = { type: "FeatureCollection", features: list.flatMap(([n, d]) => d.parcels.map(p => F(p.g, n, d))) };
+  const dots = { type: "FeatureCollection", features: list.map(([n, d]) => { const b = bounds(d.parcels); return F({ type: "Point", coordinates: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] }, n, d); }) };
+  if (map.getSource("blds")) { map.getSource("blds").setData(area); map.getSource("bdots").setData(dots); return; }
+  map.addSource("blds", { type: "geojson", data: area }); map.addSource("bdots", { type: "geojson", data: dots });
+  const before = map.getLayer("parcel-labels") ? "parcel-labels" : undefined;
+  map.addLayer({ id: "bld-fill", type: "fill", source: "blds", paint: { "fill-color": ["get", "c"], "fill-opacity": 0.55 } }, before);
+  map.addLayer({ id: "bld-line", type: "line", source: "blds", paint: { "line-color": "#FFFFFF", "line-width": 2 } }, before);
+  map.addLayer({ id: "bld-dot", type: "circle", source: "bdots", maxzoom: 15, paint: { "circle-radius": 9, "circle-color": ["get", "c"], "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 2.5 } });
+  map.addLayer({ id: "bld-name", type: "symbol", source: "bdots", minzoom: 13, layout: { "text-field": ["get", "n"], "text-font": ["Open Sans Semibold"], "text-size": 13, "text-max-width": 11, "text-offset": ["step", ["zoom"], ["literal", [0, 1.6]], 15, ["literal", [0, 0]]] },
+    paint: { "text-color": "#FFFFFF", "text-halo-color": "#141F26", "text-halo-width": 2 } });
+  map.on("click", "bld-dot", e => { if (!siteOn && !drawMode) siteLoad(e.features[0].properties.n); });
+  map.on("mouseenter", "bld-dot", () => { map.getCanvas().style.cursor = "pointer"; }); map.on("mouseleave", "bld-dot", () => { map.getCanvas().style.cursor = ""; });
+}
+document.getElementById("fBst").addEventListener("change", e => {
+  applyFilters(); drawBuildings();
+  const v = e.target.value, list = buildings(); if (!map || v === "hide") return;
+  if (!list.length) return toast(v ? "No building at this stage yet" : "No building has a stage yet. Set it under Sites.");
+  const b = bounds(list.flatMap(([, d]) => d.parcels)); map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 90, maxZoom: 17.5 });
+});
+const addMapLayersV26 = addMapLayers;
+addMapLayers = function () { addMapLayersV26(); drawBuildings(); siteSync(); };
+async function siteSetStage(name, stage) {
+  const all = siteStore(), d = all[name]; if (!d) return;
+  all[name] = { ...d, stage, log: stageLog(d, stage), at: new Date().toISOString() }; sitePut(all);
+  const label = stage ? B_STAGES[stage][0] : "Not a building";
+  if (!siteShared()) { siteDrawList(); return toast(`${name}: ${label} ✓`); }
+  try { toast(await sitePush(name, all[name]) ? `${name}: ${label} ✓` : "Not saved: your colleague's version was kept"); }
+  catch (e) { const now = siteStore(); now[name] = d; sitePut(now); toast("Could not save the stage: " + e.message, "bad"); }
+  siteDrawList();
+}
+document.getElementById("sitesBody").addEventListener("change", e => { const s = e.target.closest("select[data-stage-of]"); if (s) siteSetStage(s.dataset.stageOf, s.value); });
 
 /* ---------- do the parcels touch? (closer than one metre counts) ---------- */
 const M_LAT = 111320, mx = lat => 111320 * Math.cos(lat * Math.PI / 180);
@@ -96,6 +143,10 @@ function sumsHtml() {
   return top + (+v.land ? row("Net profit at the asking price", `${eur(r.profit)} (${Math.round(r.margin * 100)}% on cost)`, r.profit < 0 ? "bad" : "") + row("Flat price needed to break even", eur(r.even) + " per m²") : "") +
     row("Sales, tax included", eur(r.gross)) + row("Sales after tax", eur(r.net)) + row("Costs without land", eur(r.fixed)) + size;
 }
+function stageHistory() {
+  const log = siteStore()[siteName]?.log || []; if (!log.length) return "";
+  return `<h3>Stage history</h3><div class="siteparcels">${log.slice().reverse().map(l => `<div><b>${esc(B_STAGES[l.stage]?.[0] || "Not a building")}</b><span class="muted">${esc(String(l.at).slice(0, 10))}${l.by ? ` · <i data-asis style="font-style:normal">${esc(String(l.by).split("@")[0])}</i>` : ""}</span></div>`).join("")}</div>`;
+}
 function siteTray() {
   const el = document.getElementById("siteTray");
   el.classList.toggle("open", siteOn);
@@ -108,8 +159,8 @@ function siteTray() {
     ${near.length ? `<h3>Next to it</h3><div class="siteparcels">${near.map(p => `<div><b>${esc(p.no)}</b> <span style="color:${BUILD_COLOR[p.b] || "var(--ink2)"}">${esc(BUILD_LABEL[p.b] || "")}</span><span>${fmtN(p.m2)} m²</span><button data-click="siteToggle(${p.id})" title="Add">＋</button></div>`).join("")}</div>` : ""}
     <h3>The numbers</h3><div id="siteSums">${sumsHtml()}</div>
     ${SITE_FIELDS.map(([t, fs], i) => `<details class="siteform"${i < 2 && !+siteVal("price") ? " open" : ""}><summary>${t}</summary>${fs.map(([k, l, u]) => `<label><span>${l}</span><input type="number" step="any" min="0" data-k="${k}" value="${esc(siteVal(k))}"><em>${u}</em></label>`).join("")}</details>`).join("")}
-    <p class="muted small">Starting values: Klis plan (20% cover, adopted 18 Sep 2025) and Croatian tax rates. Design, utility, contingency and garage figures are estimates: replace them with quotes. Not planning or tax advice.</p>
-    <div class="trayfoot"><input id="siteNm" placeholder="Name this site" value="${esc(siteName)}"><button id="siteDraft">Save draft</button><button id="siteSave" class="add">Add to Operations</button></div>`);
+    ${stageHistory()}<p class="muted small">Starting values: Klis plan (20% cover, adopted 18 Sep 2025) and Croatian tax rates. Design, utility, contingency and garage figures are estimates: replace them with quotes. Not planning or tax advice.</p>
+    <div class="trayfoot"><input id="siteNm" placeholder="Name this site" value="${esc(siteName)}"><label class="sitestage"><span>Building stage</span><select id="siteStg">${stageOptions(siteStage)}</select></label><button id="siteDraft">Save draft</button><button id="siteSave" class="add">Add to Operations</button></div>`);
   document.getElementById("siteClose").onclick = () => siteMode(false);
   if (!site.length) return;
   el.querySelectorAll("input[data-k]").forEach(i => i.oninput = () => {
@@ -119,14 +170,16 @@ function siteTray() {
     document.getElementById("siteSums").innerHTML = sumsHtml();
   });
   document.getElementById("siteNm").oninput = e => { siteName = e.target.value; };
+  document.getElementById("siteStg").onchange = e => { siteStage = e.target.value; };
   document.getElementById("siteDraft").onclick = siteDraft;
   document.getElementById("siteSave").onclick = siteSave;
 }
+const siteSig = () => JSON.stringify([siteName, siteStage, site.map(p => p.id).sort()]);
 const siteLabel = () => jsSafe(siteName).trim() || `Site ${site[0].ko} ${site.map(p => p.no).slice(0, 3).join(", ")}${site.length > 3 ? "…" : ""}`;
 async function siteDraft() {
   const all = siteStore(), name = siteName = siteLabel(), was = all[name];
-  all[name] = { at: new Date().toISOString(), parcels: site.slice(), inputs: siteVals(), rev: was?.rev };
-  const kept = sitePut(all); siteTray();
+  all[name] = { at: new Date().toISOString(), parcels: site.slice(), inputs: siteVals(), rev: was?.rev, stage: siteStage, log: stageLog(was, siteStage) };
+  const kept = sitePut(all); if (kept) siteSavedAs = siteSig(); siteTray();
   if (!siteShared()) return toast(kept ? `Draft "${name}" saved on this device ✓` : "Could not save the draft on this device");
   try { toast(await sitePush(name, all[name]) ? `Draft "${name}" saved for the team ✓` : "Not saved: your colleague's version was kept"); }
   catch (e) { toast(kept ? `No connection to the team list. "${name}" is saved on this device and will be shared later.` : "Could not save the draft: " + e.message, "bad"); }
@@ -135,9 +188,9 @@ async function siteDraft() {
    rev = the time stamp of the shared copy this device last saw; none = never shared yet. */
 const siteShared = () => !!(SUPA && AUTH_TOKEN);
 const siteMail = () => { try { return (localStorage.getItem(MAIL_LS) || "").toLowerCase(); } catch (e) { return ""; } };
-function siteKeep(r) { const all = siteStore(), p = Array.isArray(r.body?.parcels) ? r.body.parcels.map(x => ({ ...x, id: +x.id, m2: +x.m2 || 0 })).filter(x => x.id && x.g?.coordinates) : []; all[r.name] = { at: r.updated_at, by: r.saved_by, rev: r.updated_at, parcels: p, inputs: r.body?.inputs || {} }; sitePut(all); }
+function siteKeep(r) { const all = siteStore(), p = Array.isArray(r.body?.parcels) ? r.body.parcels.map(x => ({ ...x, id: +x.id, m2: +x.m2 || 0 })).filter(x => x.id && x.g?.coordinates) : []; all[r.name] = { at: r.updated_at, by: r.saved_by, rev: r.updated_at, parcels: p, inputs: r.body?.inputs || {}, stage: stageOf(r.body), log: Array.isArray(r.body?.log) ? r.body.log : [] }; sitePut(all); }
 async function sitePush(name, d) {
-  const T = () => SUPA.from("site_draft"), body = { parcels: d.parcels, inputs: d.inputs }, cols = "name,body,saved_by,updated_at";
+  const T = () => SUPA.from("site_draft"), body = { parcels: d.parcels, inputs: d.inputs, stage: stageOf(d), log: d.log || [] }, cols = "name,body,saved_by,updated_at";
   const run = async q => { const { data, error } = await q; if (error) throw Object.assign(new Error(error.message), { code: error.code }); return data; };
   if (d.rev) { const r = await run(T().update({ body }).eq("name", name).eq("updated_at", d.rev).select(cols)); if (r.length) { siteKeep(r[0]); return true; } }
   try { siteKeep((await run(T().insert({ name, body }).select(cols)))[0]); return true; } catch (e) { if (e.code !== "23505") throw e; }
@@ -183,21 +236,24 @@ window.siteOnly = function (id) { document.querySelectorAll(".maplibregl-popup")
 function siteMode(on) {
   siteOn = on; siteBtn.classList.toggle("on", on); document.body.classList.toggle("siting", on);
   if (on) { if (drawMode) drawCleanup(); if (document.body.dataset.view !== "map") setView("map"); if (!zonesOn) setZones(true); }
-  else { site = []; siteName = ""; }
+  else { site = []; siteName = siteStage = siteSavedAs = ""; }
   drawSite(); siteTray();
   if (map) setTimeout(() => map.resize(), 50);
 }
 siteBtn.onclick = () => siteMode(!siteOn);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && siteOn && !/INPUT/.test(e.target.tagName)) siteMode(false); });
 const openPopupV20 = openParcelPopup;
-openParcelPopup = function (p, at) { if (siteOn) { siteToggle(p.__id); return; } openPopupV20(p, at); };
+openParcelPopup = function (p, at) { if (siteOn) { siteToggle(p.__id); return; } openPopupV20(p, at);
+  const own = Object.entries(siteStore()).find(([, d]) => stageOf(d) && d.parcels?.some(x => x.id === p.__id)), pop = [...document.querySelectorAll(".maplibregl-popup-content")].pop();
+  if (own && pop) pop.insertAdjacentHTML("beforeend", `<div class="popact"><button data-click="siteLoad('${jsSafe(own[0])}')"><i class="bdot" style="background:${B_STAGES[own[1].stage][1]}"></i><span data-asis>${esc(own[0])}</span></button></div>`);
+};
 
 /* ---------- saved drafts ---------- */
 window.siteLoad = function (name) {
   const d = siteStore()[name]; if (!d) return;
-  siteMode(true); site = d.parcels.slice(); siteName = name; siteIn = Object.assign({}, d.inputs);
+  siteMode(true); site = d.parcels.slice(); siteName = name; siteStage = stageOf(d); siteSavedAs = siteSig(); siteIn = Object.assign({}, d.inputs);
   for (const k of Object.keys(siteIn)) if (siteIn[k] === "") delete siteIn[k];
-  const b = site.map(p => boxOf(p.g)).reduce((a, c) => [Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[2], c[2]), Math.max(a[3], c[3])]);
+  const b = bounds(site);
   map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 80, maxZoom: 18 });
   drawSite(); siteTray();
 };
@@ -210,9 +266,13 @@ window.siteForget = async function (name) {
 function renderSites() { siteDrawList(); siteSync(); }
 function siteDrawList() {
   const all = Object.entries(siteStore()).sort((a, b) => b[1].at.localeCompare(a[1].at)), el = document.getElementById("sitesBody");
-  el.innerHTML = all.length ? `<div class="tblwrap"><table><thead><tr><th>Site</th><th>Area</th><th>Parcels</th><th>Most to pay for land</th><th>Net profit at asking price</th><th>Saved by</th><th></th></tr></thead><tbody>` + all.map(([n, d]) => {
+  el.innerHTML = all.length ? `<div class="tblwrap"><table><thead><tr><th>Site</th><th>Building stage</th><th>Area</th><th>Parcels</th><th>Most to pay for land</th><th>Net profit at asking price</th><th>Saved by</th><th></th></tr></thead><tbody>` + all.map(([n, d]) => {
     const a = d.parcels.reduce((x, p) => x + p.m2, 0), r = siteSums(a, d.inputs), ready = +d.inputs.price && +d.inputs.build;
-    return `<tr><td><b class="loc" data-click="siteLoad('${jsSafe(n)}')">${esc(n)}</b></td><td class="num">${fmtN(a)} m²</td><td class="num">${d.parcels.length}</td><td class="num">${ready ? (r.maxLand > 0 ? eur(r.maxLand) : "none") : "—"}</td><td class="num">${ready && +d.inputs.land ? eur(r.profit) : "—"}</td><td class="muted">${d.by ? `<span data-asis>${esc(d.by.split("@")[0])}</span> · ` : ""}${esc(d.at.slice(0, 10))}</td><td><button class="mini" data-click="siteForget('${jsSafe(n)}')">Delete</button></td></tr>`;
+    return `<tr><td><b class="loc" data-click="siteLoad('${jsSafe(n)}')">${esc(n)}</b></td><td><i class="bdot" style="background:${stageOf(d) ? B_STAGES[d.stage][1] : "transparent"}"></i><select data-stage-of="${esc(n)}" aria-label="Building stage">${stageOptions(stageOf(d))}</select></td><td class="num">${fmtN(a)} m²</td><td class="num">${d.parcels.length}</td><td class="num">${ready ? (r.maxLand > 0 ? eur(r.maxLand) : "none") : "—"}</td><td class="num">${ready && +d.inputs.land ? eur(r.profit) : "—"}</td><td class="muted">${d.by ? `<span data-asis>${esc(d.by.split("@")[0])}</span> · ` : ""}${esc(d.at.slice(0, 10))}</td><td><button class="mini" data-click="siteForget('${jsSafe(n)}')">Delete</button></td></tr>`;
   }).join("") + `</tbody></table></div>` : `<div class="empty">No sites yet. Press <b>New site</b>, then tap neighbouring parcels on the map.</div>`;
 }
-document.getElementById("siteNew").onclick = () => { setView("map"); siteMode(true); };
+document.getElementById("siteNew").onclick = () => {
+  // a new site starts empty; plots picked but not saved are only dropped after asking
+  if (site.length && siteSig() !== siteSavedAs && !confirm("The plots you picked are not saved. Start a new site without them?")) return setView("map");
+  siteMode(false); setView("map"); siteMode(true);
+};

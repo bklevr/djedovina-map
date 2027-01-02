@@ -140,7 +140,7 @@ const BUILD_LABEL = { inside: "buildable", partial: "partly buildable", outside:
 const BUILD_COLOR = { inside: "var(--good)", partial: "var(--warn)", outside: "var(--ink2)" };
 
 /* ---------- filters: buildable, remembered, counted ---------- */
-const F_IDS = ["fKo", "fStage", "fOwn", "fZon", "fFrag", "fBuild", "fMin", "fMax", "fScore"];
+const F_IDS = ["fKo", "fStage", "fOwn", "fZon", "fFrag", "fBuild", "fMin", "fMax", "fScore", "fBst"];
 const fVal = id => document.getElementById(id).value;
 const applyFiltersV20 = applyFilters;
 for (const id of ["fKo", "fStage", "fOwn", "fZon", "fFrag"]) document.getElementById(id).removeEventListener("change", applyFiltersV20);
@@ -157,10 +157,10 @@ applyFilters = function () {
   try { applyFiltersV20(); } finally { allParcels = all; }
   const c = document.getElementById("fcount");
   if (want && c.textContent === `${shown} parcels`) c.textContent = `${shown} of ${all.features.length} parcels`;
-  if (map.getZoom() < POLY_ZOOM) c.textContent = on ? "zoom in to see the filtered parcels" : "";
+  if (map.getZoom() < POLY_ZOOM) c.textContent = on > (fVal("fBst") ? 1 : 0) ? "zoom in to see the filtered parcels" : "";
 };
 for (const id of ["fKo", "fStage", "fOwn", "fZon", "fFrag", "fBuild"]) document.getElementById(id).addEventListener("change", () => applyFilters());
-document.getElementById("fClear").addEventListener("click", () => { document.getElementById("fBuild").value = ""; applyFilters(); });
+document.getElementById("fClear").addEventListener("click", () => { document.getElementById("fBuild").value = ""; document.getElementById("fBst").value = ""; applyFilters(); drawBuildings(); });
 try {
   const s = JSON.parse(localStorage.getItem("dj-filters") || "{}");
   for (const id of F_IDS) if (s[id]) setKo(id, s[id]);

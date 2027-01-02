@@ -15,7 +15,7 @@ Every commit to `main` is built and published by Cloudflare Workers Builds (`npm
 | `app-ux.js` | messages, shareable addresses, table sort and export, data use, expired sign-ins |
 | `app-signin.js` | register, log in, reset the password, the Team list in Settings |
 | `app-today.js` | Today: next steps, deadlines, changes, data health |
-| `app-sites.js` | Sites: join parcels, check them, work out the land price |
+| `app-sites.js` | Sites: join parcels, check them, work out the land price; a site with a building stage is coloured on the map and found in Filters |
 | `theme.css`, `app-shell.js` | the look: light and dark colours, icons, the menu, the phone bottom bar; both load last |
 | `app-lang.js` | English or Croatian: the phrase list, page notes and guide in Croatian; loads first |
 | `app-notify.js`, `sw.js` | Notifications on a phone or computer: the panel in the bell, and the background receiver |

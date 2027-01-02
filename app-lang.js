@@ -292,6 +292,20 @@ Klis plan: buildings with # or more flats are allowed only in the zone Mezanovci
 Starting values: Klis plan (#% cover, adopted # Sep #) and Croatian tax rates. Design, utility, contingency and garage figures are estimates: replace them with quotes. Not planning or tax advice.|Početne vrijednosti: plan Klisa (izgrađenost #%, donesen #. 9. #.) i hrvatske porezne stope. Projekt, komunalni doprinos, nepredviđeno i garaža su procjene: zamijenite ih ponudama. Ovo nije prostorni ni porezni savjet.
 Name this site|Naziv lokacije
 Save draft|Spremi skicu
+Building stage|Faza zgrade
+All buildings|Sve zgrade
+Hide buildings|Sakrij zgrade
+Not a building|Nije zgrada
+Planned|Planirano
+Permit applied for|Zatražena dozvola
+Pre-sale open|Pretprodaja otvorena
+Under construction|U gradnji
+Finished|Završeno
+Stage history|Povijest faza
+No building at this stage yet|Još nema zgrade u ovoj fazi
+No building has a stage yet. Set it under Sites.|Nijedna zgrada još nema fazu. Postavite je u Lokacijama.
+Could not save the stage:|Faza nije spremljena:
+The plots you picked are not saved. Start a new site without them?|Odabrane čestice nisu spremljene. Započeti novu lokaciju bez njih?
 Add to Operations|Dodaj u Predmete
 Take out|Ukloni
 Add|Dodaj

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://zoojmmcdnyciadzktqnx.supabase.co https://tile.openstreetmap.org https://server.arcgisonline.com https://nominatim.openstreetmap.org https://photon.komoot.io https://demotiles.maplibre.org https://oss.uredjenazemlja.hr https://ispu.mgipu.hr; worker-src 'self' blob:; child-src blob:; frame-src https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="strict-origin-when-cross-origin"><!-- OpenStreetMap refuses tiles to a site that hides its address; only the address of the site is sent, never the page -->
 <title>Djedovina — Karta</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -234,7 +234,10 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
 .siteform input,.trayfoot input{background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:6px 8px;width:100%}
 .siteform em{font-style:normal;color:var(--ink2);font-size:12px}
 .trayfoot{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:sticky;bottom:-12px;background:var(--panel);padding:10px 0 12px;margin-top:10px;border-top:1px solid var(--line)}
-.trayfoot input{grid-column:1/-1}
+.trayfoot input,.trayfoot .sitestage{grid-column:1/-1}
+.sitestage{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2)}.sitestage select{flex:1}
+.sitestage select,#sitesBody select{background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:6px 8px}
+.bdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
 @media (max-width:900px){
   .tools{top:46px}
   .oview{padding:12px}
@@ -385,6 +388,16 @@ th[data-dir=up]::after{content:" ▲"}th[data-dir=down]::after{content:" ▼"}
       <option value="in">Fully inside</option>
       <option value="some">Fully or partly inside</option>
       <option value="out">Outside</option>
+    </select></label>
+  <label>Building stage
+    <select id="fBst">
+      <option value="">All buildings</option>
+      <option value="planned">Planned</option>
+      <option value="permit">Permit applied for</option>
+      <option value="presale">Pre-sale open</option>
+      <option value="works">Under construction</option>
+      <option value="finished">Finished</option>
+      <option value="hide">Hide buildings</option>
     </select></label>
   <label>Owners recorded
     <select id="fOwn">

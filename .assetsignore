@@ -14,3 +14,4 @@ build.mjs
 .assetsignore
 .gitignore
 .nojekyll
+tests

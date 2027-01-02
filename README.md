@@ -21,6 +21,10 @@ Every commit to `main` is built and published by Cloudflare Workers Builds (`npm
 | `app-notify.js`, `sw.js` | Notifications on a phone or computer: the panel in the bell, and the background receiver |
 | `app-listings.js`, `app-listings.css` | For sale & rent: advertised homes and land as photos, a table and map pins |
 | `listings.json` | the adverts, a snapshot with its read date inside; replaced whole at each refresh |
+| `office.html`, `office.js` | Temelj Office: an agency's own clients, homes, calls and plot notes. Agency people are in `agency_person`, never in `app_user` |
+| `learn.html`, `learn.js` | briefings and guides: read, tick, comment, decide, check, finish. The text is in the database, never here |
+| `door.js`, `door.css` | sign-in, language and look shared by those two |
+| `tests/` | access test of the agency and briefing tables (`node tests/agencies-and-learning.test.mjs`, needs `@electric-sql/pglite`) |
 | `landing/` | the public page in nine languages |
 | `supabase/` | database migrations, the `crm` function and `notify`, which sends the notifications |
 

@@ -1,0 +1,23 @@
+/* Shared look of Temelj Office and the briefings: phone first, light and dark */
+:root{--bg:#f3f6f5;--card:#fff;--ink:#16242a;--soft:#50626a;--line:#d5dfdc;--go:#1f5c3b;--goink:#fff;--tint:#e3efe8;--warn:#7a4f00;--warnbg:#fdf1d6;--bad:#a12c1a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#10181b;--card:#1a2329;--ink:#e8eef0;--soft:#a9b8bf;--line:#2f3c44;--go:#8fcaa4;--goink:#10201a;--tint:#213a2d;--warn:#f5d890;--warnbg:#3a321d;--bad:#f3a08a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;overflow-wrap:anywhere}
+h1{font-size:26px;line-height:1.2;margin:0}h2{font-size:20px;line-height:1.25;margin:0 0 10px}h3{font-size:16px;margin:16px 0 6px}p{margin:0 0 10px}a{color:var(--go)}
+header.top{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+header.top b{font-size:18px}header.top .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+main{max-width:1340px;margin:0 auto;padding:20px 16px 60px;display:flex;flex-direction:column;gap:16px}main.read{max-width:760px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}.soft{color:var(--soft)}.small{font-size:14px}
+button,.btn{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.go{background:var(--go);color:var(--goink);border-color:var(--go)}button:disabled{opacity:.55;cursor:not-allowed}button.link{border:0;background:none;color:var(--go);padding:0 4px}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+input,select,textarea{font:inherit;width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}textarea{min-height:88px;resize:vertical}
+label.f{display:block;font-size:14px;color:var(--soft)}label.f>*{margin-top:4px;color:var(--ink);font-size:16px}
+label.c{display:flex;gap:12px;align-items:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;cursor:pointer}label.c input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--go)}label.c.on{background:var(--tint);border-color:var(--go)}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>.g{flex:1 1 200px;min-width:0}.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs button[aria-pressed=true]{background:var(--tint);border-color:var(--go);color:var(--go)}
+.note{background:var(--warnbg);color:var(--warn);border-radius:9px;padding:11px 14px}.ok{background:var(--tint);border-radius:9px;padding:11px 14px}.bad{color:var(--bad)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{overflow-wrap:normal;min-width:84px;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--go)}
+.board{display:grid;grid-template-columns:repeat(8,minmax(150px,1fr));gap:8px;min-width:1230px}.col{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 8px;min-height:120px}.col h3{margin:0 2px 8px;font-size:14px;display:flex;justify-content:space-between}
+.pc{display:block;width:100%;text-align:left;padding:9px 10px;margin-bottom:7px;height:auto;font-weight:400}.pc b{display:block}.pc[aria-pressed=true]{border:2px solid var(--go)}
+#say{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 17px;border-radius:9px;max-width:92vw;z-index:9}#say:empty{display:none}
+@media print{header.top .r,button,#say{display:none!important}.card{break-inside:avoid}}

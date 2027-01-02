@@ -28,7 +28,7 @@ const COMMON = {
   "permissions-policy": "geolocation=(self), camera=(), microphone=(), payment=(), usb=()",
 };
 // Files that are never served even if they end up in the assets folder.
-const BLOCKED = /^\/(supabase|node_modules|\.git|\.github)(\/|$)|^\/(README\.md|worker\.js|wrangler\.jsonc|package(-lock)?\.json|build\.mjs|\.assetsignore)$/;
+const BLOCKED = /^\/(supabase|node_modules|\.git|\.github)(\/|$)|^\/(README\.md|worker\.js|wrangler\.jsonc|package(-lock)?\.json|build\.mjs|tests\/.*|\.assetsignore)$/;
 const LANDING_FILES = new Map([["/", "/landing/"], ["/index.html", "/landing/"], ["/landing.js", "/landing/landing.js"], ["/icon.svg", "/icon.svg"], ["/robots.txt", "/robots.txt"]]);
 
 function withHeaders(res, csp, cache) {

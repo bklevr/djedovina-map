@@ -67,6 +67,7 @@ Search address, parcel or building|Traži adresu, česticu ili zgradu
 Notifications|Obavijesti
 Settings and team|Postavke i tim
 Court notices|Sudske objave
+Briefings|Pregledi
 Features and tour|Mogućnosti i vodič
 Refresh data|Osvježi podatke
 Sign out|Odjava

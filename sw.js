@@ -14,6 +14,6 @@ self.addEventListener("notificationclick", e => {
   let to = new URL("/", self.location.origin); try { const u = new URL(e.notification.data.url, self.location.origin); if (u.origin === self.location.origin) to = u; } catch (x) {}
   e.waitUntil((async () => {
     const open = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find(c => new URL(c.url).origin === to.origin);
-    if (open) { await open.focus(); open.postMessage({ go: to.hash }); } else await self.clients.openWindow(to.href);
+    if (open && to.pathname === "/") { await open.focus(); open.postMessage({ go: to.hash }); } else await self.clients.openWindow(to.href);
   })());
 });

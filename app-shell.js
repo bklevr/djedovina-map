@@ -13,6 +13,7 @@ const ico = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d
 const byId = id => document.getElementById(id);
 const withIcon = (id, icon, label) => { const b = byId(id), keep = b.querySelector("#bellN"); b.innerHTML = ico(icon) + (label ? `<span>${label}</span>` : ""); if (keep) b.append(keep); };
 withIcon("bellBtn", "bell"); withIcon("askBtn", "chat", "Ask"); withIcon("moreBtn", "more"); withIcon("searchGo", "search");
+withIcon("officeBtn", "people", "Temelj Office"); withIcon("learnBtn", "info", "Briefings"); byId("officeBtn").onclick = () => { location.href = "/office"; }; byId("learnBtn").onclick = () => { location.href = "/learn"; };
 withIcon("helpBtn", "help", "Features and tour"); withIcon("settingsBtn", "gear", "Settings and team"); withIcon("noticesBtn", "scales", "Court notices");
 withIcon("refreshBtn", "refresh", "Refresh data"); withIcon("lockBtn", "out", "Sign out");
 for (const [id, i, l] of [["filtersBtn", "filter", "Filters"], ["zonesBtn", "home", "Buildable"], ["listBtn", "tag", "For sale"], ["siteBtn", "join", "Join into a site"], ["lblBtn", "hash", "Parcel numbers"], ["areaBtn", "area", "Select an area"]]) withIcon(id, i, l);

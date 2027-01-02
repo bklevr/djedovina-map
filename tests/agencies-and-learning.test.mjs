@@ -10,7 +10,7 @@ create function private.is_owner() returns boolean language sql stable security 
 create function public.hook_approved_signup(event jsonb) returns jsonb language sql as $$ select '{}'::jsonb $$;
 insert into public.app_user values ('d@x.hr','D','owner'),('a@x.hr','A','member'),('t@x.hr','T','member');`);
 const sql = R('./supabase/migrations/20270102_agencies_and_learning.sql','utf8');
-await d.exec(sql); await d.exec(sql); console.log('migration runs twice: ok');
+const sql2 = R('./supabase/migrations/20270102b_learning_per_edition.sql','utf8'); await d.exec(sql); await d.exec(sql); await d.exec(sql2); await d.exec(sql2); console.log('migration runs twice: ok');
 const as = async (e, q, p) => { await d.exec(`reset role; select set_config('request.jwt','${e?JSON.stringify({email:e}):''}',false); set role ${e?'authenticated':'anon'}`); try { return (await d.query(q, p)).rows; } catch (x) { return 'ERR ' + x.message; } finally { await d.exec('reset role'); } };
 const ok = (t, c, x='') => { if (!c) bad++; console.log((c ? 'PASS ' : 'FAIL ') + t, c ? '' : JSON.stringify(x)); };
 const err = r => typeof r === 'string';
@@ -63,6 +63,13 @@ ok('a score cannot be typed in', err(await as('a@x.hr', `select learn_save('brie
 await as('a@x.hr', `select learn_save('brief-a',1,'comment','s1','"good"')`); await as('a@x.hr', `select learn_save('brief-a',1,'done','all','true')`); await as('a@x.hr', `select learn_save('brief-a',1,'done','all','true')`);
 ok('owner sees the answers', (await as('d@x.hr', `select learn_get('brief-a') g`))[0].g.replies.length === 3);
 console.log('messages', (await d.query('select * from private.sent')).rows);
+ok('owner makes edition 2 for himself', (await as('d@x.hr', `select learn_publish('brief-a','briefing',$1,array[]::text[],null) v`, [{ ...body, title: { en: 'DRAFT' } }]))[0]?.v === 2);
+r = await as('a@x.hr', `select learn_get('brief-a') g`); ok('reader still sees edition 1', r[0]?.g.version === 1 && !JSON.stringify(r).includes('DRAFT'), r);
+ok('the list does not show the draft either', !JSON.stringify(await as('a@x.hr', 'select learn_list()')).includes('DRAFT'));
+ok('reader cannot answer the unopened edition', err(await as('a@x.hr', `select learn_save('brief-a',2,'tick','s1','true')`)) && err(await as('a@x.hr', `select learn_check('brief-a',2,'{"q1":2,"q2":1}')`)));
+ok('reader cannot open it himself', err(await as('a@x.hr', `select learn_open('brief-a',2,array['a@x.hr'],null)`)));
+await as('d@x.hr', `select learn_open('brief-a',2,array['a@x.hr'],null)`); ok('after opening: edition 2', (await as('a@x.hr', `select learn_get('brief-a') g`))[0]?.g.version === 2);
+ok('another member still refused', err(await as('t@x.hr', `select learn_get('brief-a')`)));
 ok('tables closed', err(await as('d@x.hr', 'select * from private.guide')));
 ok('owner cannot join a partner agency', err(await as('d@x.hr', `update agency_person set agency_id='${B}' where email='d@x.hr'`)));
 await as('d@x.hr', `update agency set ours=true where id='${B}'`); ok('a partner never becomes ours', (await d.query(`select ours from agency where id='${B}'`)).rows[0].ours === false);
